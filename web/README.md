@@ -46,14 +46,34 @@ charged at most once however many requests reach the server. To watch it happen:
 
 ## Scripts
 
-|                     |                                                                           |
-| ------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`       | Dev server with hot reload                                                |
-| `npm test`          | Unit and component tests (Vitest, Testing Library, MSW as a fake gateway) |
-| `npm run typecheck` | TypeScript, strict                                                        |
-| `npm run lint`      | oxlint, including React Hooks and jsx-a11y accessibility rules            |
-| `npm run format`    | Prettier                                                                  |
-| `npm run build`     | Production build into `dist/`                                             |
+|                       |                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`         | Dev server with hot reload                                                       |
+| `npm test`            | Unit and component tests (Vitest, Testing Library, MSW as a fake gateway)        |
+| `npm run typecheck`   | TypeScript, strict                                                               |
+| `npm run lint`        | oxlint, including React Hooks and jsx-a11y accessibility rules                   |
+| `npm run format`      | Prettier                                                                         |
+| `npm run build`       | Production build into `dist/`                                                    |
+| `npm run storybook`   | Component library at http://localhost:6006 (`build-storybook` for a static copy) |
+| `npx playwright test` | End-to-end tests in a real browser, against the real services (below)            |
+
+## Tests
+
+- **Unit and component (Vitest):** `npm test`. The pages run against a fake gateway (MSW) that behaves
+  like the real one, idempotent replays included.
+- **Accessibility:** `src/a11y.test.tsx` runs axe on every page in each state that changes the markup
+  (errors, results, the delete dialog). `src/stories.test.tsx` renders every Storybook story and runs
+  axe on it too, so a new story is checked automatically. jsdom can't measure color contrast, so
+  those scans skip it; the Playwright scans below check it in Chromium.
+- **End-to-end (Playwright):** five journeys through the real stack, on a desktop and a phone
+  viewport, with an axe scan (contrast included) on each page they visit. Each test mints a token
+  for a brand-new user with `bin/tokengen`, so tests can run in parallel and one can delete its
+  account. Start the services first (`make up`, `make topics`, `make run` in the repo root), then:
+
+  ```bash
+  npx playwright install chromium   # once
+  npx playwright test               # set VAULT_GATEWAY if the gateway isn't on :8080
+  ```
 
 ## Layout
 
@@ -67,7 +87,12 @@ src/
   pages/        one component per route
   mocks/        MSW handlers that mimic the gateway
   test/         test setup and helpers
+e2e/            Playwright journeys
+.storybook/     Storybook config: the app's stylesheet and a light/dark toolbar switch
 ```
+
+Stories sit next to their components (`Button.stories.tsx`), one per state: default, loading,
+disabled, error, long text and dark theme.
 
 Colors are design tokens in `src/index.css`, mapped into Tailwind, so components never use raw colors
 and dark mode is just a second set of token values.

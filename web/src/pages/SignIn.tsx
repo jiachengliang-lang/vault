@@ -31,10 +31,10 @@ export function SignIn() {
   return (
     <div className="min-h-dvh px-4 py-10">
       <div className="mx-auto max-w-lg space-y-6">
-        <div className="flex items-center justify-between">
+        <header className="flex items-center justify-between">
           <p className="text-lg font-bold tracking-tight">Vault</p>
           <ThemeToggle />
-        </div>
+        </header>
         <main>
           <Card className="space-y-5">
             <h1 className="text-2xl font-semibold">Sign in</h1>

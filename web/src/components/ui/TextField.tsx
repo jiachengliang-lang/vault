@@ -17,7 +17,7 @@ const control =
 
 /** A labeled input or textarea, with its hint and error linked by aria-describedby. */
 export function TextField(props: InputProps | TextareaProps) {
-  const { label, hint, error, id: givenId, className = '', ...rest } = props
+  const { label, hint, error, id: givenId, className = '', multiline, ...rest } = props
   const generated = useId()
   const id = givenId ?? generated
   const hintId = hint ? `${id}-hint` : undefined
@@ -37,7 +37,7 @@ export function TextField(props: InputProps | TextareaProps) {
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      {props.multiline ? (
+      {multiline ? (
         <textarea {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)} {...shared} />
       ) : (
         <input {...(rest as InputHTMLAttributes<HTMLInputElement>)} {...shared} />

@@ -59,7 +59,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
 
-  # The web app: types, lint (including accessibility rules), formatting, tests and a production build.
+  # The web app: types, lint (including accessibility rules), formatting, tests, and the app and Storybook builds.
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -79,3 +79,4 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - run: npm run build-storybook

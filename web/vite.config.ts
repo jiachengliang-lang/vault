@@ -17,5 +17,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    // e2e/ holds the Playwright tests, which run against the real stack with `npx playwright test`.
+    exclude: ['**/node_modules/**', 'e2e/**'],
   },
 })
