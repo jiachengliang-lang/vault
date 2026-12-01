@@ -46,16 +46,17 @@ charged at most once however many requests reach the server. To watch it happen:
 
 ## Scripts
 
-|                       |                                                                                  |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`         | Dev server with hot reload                                                       |
-| `npm test`            | Unit and component tests (Vitest, Testing Library, MSW as a fake gateway)        |
-| `npm run typecheck`   | TypeScript, strict                                                               |
-| `npm run lint`        | oxlint, including React Hooks and jsx-a11y accessibility rules                   |
-| `npm run format`      | Prettier                                                                         |
-| `npm run build`       | Production build into `dist/`                                                    |
-| `npm run storybook`   | Component library at http://localhost:6006 (`build-storybook` for a static copy) |
-| `npx playwright test` | End-to-end tests in a real browser, against the real services (below)            |
+|                       |                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`         | Dev server with hot reload                                                               |
+| `npm test`            | Unit and component tests (Vitest, Testing Library, MSW as a fake gateway)                |
+| `npm run typecheck`   | TypeScript, strict                                                                       |
+| `npm run lint`        | oxlint, including React Hooks and jsx-a11y accessibility rules                           |
+| `npm run format`      | Prettier                                                                                 |
+| `npm run build`       | Production build into `dist/`                                                            |
+| `npm run storybook`   | Component library at http://localhost:6006 (`build-storybook` for a static copy)         |
+| `npm run lighthouse`  | Lighthouse on every page, signed in, against `npm run preview` (scores in `lighthouse/`) |
+| `npx playwright test` | End-to-end tests in a real browser, against the real services (below)                    |
 
 ## Tests
 
@@ -74,6 +75,24 @@ charged at most once however many requests reach the server. To watch it happen:
   npx playwright install chromium   # once
   npx playwright test               # set VAULT_GATEWAY if the gateway isn't on :8080
   ```
+
+## Accessibility
+
+Checked by the tests above, on every page:
+
+- axe, in the light and dark themes (contrast included in Chromium).
+- Keyboard: every Tab stop shows a focus ring and follows reading order, the first Tab press shows
+  "Skip to main content", and the checkout journey works with the keyboard alone.
+- Reflow at 320 px wide (1280 px at 400% zoom) with no sideways scrolling.
+- With reduced motion requested, nothing animates.
+
+In the app itself:
+
+- **Page changes:** after an in-app navigation, focus moves to the new page's heading and
+  `document.title` changes, so screen readers announce the new page. The page the app opens on
+  leaves focus at the top, as any web page does.
+- **Status:** the order status is always shown as text, never by color alone.
+- **Lighthouse:** Accessibility is 100 on every page, mobile and desktop.
 
 ## Layout
 

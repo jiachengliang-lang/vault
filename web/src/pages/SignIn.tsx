@@ -7,6 +7,7 @@ import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
+import { PageHeading } from '../components/PageHeading'
 
 export function SignIn() {
   const { session, signIn, notice } = useAuth()
@@ -37,7 +38,7 @@ export function SignIn() {
         </header>
         <main>
           <Card className="space-y-5">
-            <h1 className="text-2xl font-semibold">Sign in</h1>
+            <PageHeading>Sign in</PageHeading>
             {notice && <Alert tone="info">{notice}</Alert>}
             <p className="text-sm text-muted">
               Vault has no login service: tokens come from <code>go run ./cmd/tokengen</code>. Paste

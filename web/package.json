@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "lighthouse": "node scripts/lighthouse.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -30,6 +31,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@storybook/addon-a11y": "^11.0.0",
+    "@storybook/addon-docs": "^11.0.0",
+    "@storybook/react-vite": "^11.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
@@ -39,16 +43,15 @@
     "@vitejs/plugin-react": "^6.3.0",
     "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
+    "lighthouse": "^13.6.0",
     "msw": "^3.0.8",
     "oxlint": "^1.94.0",
     "prettier": "^3.10.1",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.0",
-    "vitest": "^5.1.2",
+    "puppeteer-core": "^25.19.0",
     "react-docgen": "^8.0.2",
     "storybook": "^11.0.0",
-    "@storybook/react-vite": "^11.0.0",
-    "@storybook/addon-a11y": "^11.0.0",
-    "@storybook/addon-docs": "^11.0.0"
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

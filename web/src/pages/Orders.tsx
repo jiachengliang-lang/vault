@@ -9,6 +9,7 @@ import { Card } from '../components/ui/Card'
 import { Spinner } from '../components/ui/Spinner'
 import { formatDateTime } from '../lib/dates'
 import { formatCents } from '../lib/money'
+import { PageHeading } from '../components/PageHeading'
 
 export const PAGE_SIZE = 20
 
@@ -26,7 +27,7 @@ export function Orders() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Orders</h1>
+      <PageHeading>Orders</PageHeading>
 
       {orders.isPending && (
         <Card className="flex items-center gap-3 text-muted">

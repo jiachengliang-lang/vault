@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { formatCents, parseAmount } from '../lib/money'
+import { PageHeading } from '../components/PageHeading'
 
 /**
  * One checkout attempt. Its idempotency key is made when the person presses Pay and is reused for
@@ -116,7 +117,7 @@ export function Checkout() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Checkout</h1>
+      <PageHeading>Checkout</PageHeading>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Card>
           <form onSubmit={submit} noValidate className="space-y-4">
