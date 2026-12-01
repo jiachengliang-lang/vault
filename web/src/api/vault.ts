@@ -16,9 +16,11 @@ export async function checkout(
   token: string,
   amountCents: number,
   idempotencyKey: string,
+  signal?: AbortSignal,
 ): Promise<CheckoutResult> {
   const res = await api('/v1/checkout', {
     token,
+    signal,
     method: 'POST',
     schema: OrderSchema,
     body: { amount_cents: amountCents },

@@ -23,6 +23,20 @@ HTTP_ADDR=:18080 bin/gateway                         # from the repo root
 VAULT_GATEWAY=http://localhost:18080 npm run dev     # in web/
 ```
 
+## See the checkout survive an outage
+
+Checkout makes one idempotency key per attempt and reuses it for every retry, so a payment is
+charged at most once however many requests reach the server. To watch it happen:
+
+1. Start the services without the payment service: `make build`, then run `bin/order`, `bin/user`,
+   `bin/gateway` and `bin/pipeline` (or start everything with `make run` and `kill` the `bin/payment`
+   process).
+2. Pay any amount. The page retries three times with the same key ("Retrying (2 of 3)…"), then offers
+   "Try again".
+3. Start `bin/payment` and press "Try again". The payment completes with the order created during the
+   outage, charged once. Check with `make psql`:
+   `SELECT count(*) FROM payments WHERE order_id = '<order id from the page>';` gives 1.
+
 ## Scripts
 
 |                     |                                                                           |

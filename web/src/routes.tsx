@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
+import { Checkout } from './pages/Checkout'
 import { NotFound } from './pages/NotFound'
 import { Placeholder } from './pages/Placeholder'
 import { SignIn } from './pages/SignIn'
@@ -19,7 +20,7 @@ export const routes: RouteObject[] = [
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <Placeholder title="Checkout" /> },
+          { index: true, element: <Checkout /> },
           { path: '/orders', element: <Placeholder title="Orders" /> },
           { path: '/orders/:id', element: <Placeholder title="Order" /> },
           { path: '/profile', element: <Placeholder title="Profile" /> },
