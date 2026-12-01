@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth, useSession } from '../auth/useAuth'
+import { preloadOn } from '../pageModules'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ThemeToggle } from './ThemeToggle'
 import { Button } from './ui/Button'
 
 const links = [
-  { to: '/', label: 'Checkout', end: true },
-  { to: '/orders', label: 'Orders', end: false },
-  { to: '/profile', label: 'Profile', end: false },
-]
+  { to: '/', label: 'Checkout', end: true, page: 'checkout' },
+  { to: '/orders', label: 'Orders', end: false, page: 'orders' },
+  { to: '/profile', label: 'Profile', end: false, page: 'profile' },
+] as const
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-bg text-fg' : 'text-muted hover:text-fg'}`
@@ -52,7 +53,7 @@ export function Layout() {
             <ul className="flex flex-col gap-1 md:flex-row">
               {links.map((l) => (
                 <li key={l.to}>
-                  <NavLink to={l.to} end={l.end} className={linkClass}>
+                  <NavLink to={l.to} end={l.end} className={linkClass} {...preloadOn(l.page)}>
                     {l.label}
                   </NavLink>
                 </li>

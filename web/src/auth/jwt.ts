@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 
 export interface TokenClaims {
   /** The user's ID. */
@@ -11,7 +11,7 @@ export interface TokenClaims {
 const ClaimsSchema = z.object({
   sub: z.uuid(),
   exp: z.number(),
-  role: z.string().optional(),
+  role: z.optional(z.string()),
 })
 
 export type DecodeResult = { ok: true; claims: TokenClaims } | { ok: false; reason: string }

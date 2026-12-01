@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "lighthouse": "node scripts/lighthouse.ts"
+    "lighthouse": "node scripts/lighthouse.ts",
+    "check-bundle": "node scripts/check-bundle.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -52,6 +53,7 @@
     "storybook": "^11.0.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-vitals": "^6.2.3"
   }
 }

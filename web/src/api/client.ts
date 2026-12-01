@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import type * as z from 'zod/mini'
 import { ErrorBodySchema } from './schemas'
 
 /**
@@ -32,7 +32,7 @@ export interface ApiResponse<T> {
   headers: Headers
 }
 
-interface RequestOptions<S extends z.ZodType> {
+interface RequestOptions<S extends z.ZodMiniType> {
   token: string
   /** Parses the response body. Omit for responses without one (204). */
   schema?: S
@@ -45,7 +45,7 @@ interface RequestOptions<S extends z.ZodType> {
 }
 
 /** The one place the app calls fetch: adds auth, sends and parses JSON, and turns failures into ApiError. */
-export async function api<S extends z.ZodType>(
+export async function api<S extends z.ZodMiniType>(
   path: string,
   { token, schema, method = 'GET', body, headers, signal, acceptStatuses = [] }: RequestOptions<S>,
 ): Promise<ApiResponse<z.infer<S>>> {

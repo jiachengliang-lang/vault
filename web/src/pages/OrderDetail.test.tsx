@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { seedOrder } from '../mocks/handlers'
 import { makeOrders } from '../test/orders'
 import { renderApp } from '../test/renderApp'
@@ -52,5 +53,45 @@ describe('order detail', () => {
 
     expect(await screen.findByRole('heading', { name: 'Order not found' })).toBeInTheDocument()
     expect(screen.queryByText(/forbidden|permission/i)).not.toBeInTheDocument()
+  })
+
+  it('opens from the history page with no request, and never refetches a paid order', async () => {
+    const token = signedIn()
+    const [order] = makeOrders(1, 'PAID')
+    seedOrder(token, order!)
+    let detailRequests = 0
+    server.use(
+      http.get('/v1/orders/:id', () => {
+        detailRequests++ // then falls through to the fake gateway
+      }),
+    )
+    const user = userEvent.setup()
+    renderApp('/orders')
+    await screen.findByRole('table')
+
+    await user.click(screen.getByRole('link', { name: /2026/ }))
+    expect(await screen.findByText(order!.order_id)).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: '← All orders' }))
+    await user.click(await screen.findByRole('link', { name: /2026/ }))
+    await screen.findByText(order!.order_id)
+    expect(detailRequests).toBe(0)
+  })
+
+  it('a pending order from the history page is checked again at once', async () => {
+    const token = signedIn()
+    const [order] = makeOrders(1, 'PENDING')
+    seedOrder(token, order!)
+    let detailRequests = 0
+    server.use(
+      http.get('/v1/orders/:id', () => {
+        detailRequests++
+      }),
+    )
+    const user = userEvent.setup()
+    renderApp('/orders')
+    await screen.findByRole('table')
+    await user.click(screen.getByRole('link', { name: /2026/ }))
+    await screen.findByText(order!.order_id)
+    await vi.waitFor(() => expect(detailRequests).toBeGreaterThan(0))
   })
 })

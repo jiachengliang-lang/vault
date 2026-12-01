@@ -10,6 +10,7 @@ import { Spinner } from '../components/ui/Spinner'
 import { formatDateTime } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import { PageHeading } from '../components/PageHeading'
+import { preloadOn } from '../pageModules'
 
 export const PAGE_SIZE = 20
 
@@ -78,6 +79,7 @@ export function Orders() {
                   <td className="px-4 py-3 sm:px-6">
                     <Link
                       to={`/orders/${o.order_id}`}
+                      {...preloadOn('orderDetail')}
                       className="font-medium text-accent underline-offset-4 hover:underline"
                     >
                       {formatDateTime(o.created_at)}

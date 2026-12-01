@@ -94,6 +94,22 @@ In the app itself:
 - **Status:** the order status is always shown as text, never by color alone.
 - **Lighthouse:** Accessibility is 100 on every page, mobile and desktop.
 
+## Performance
+
+- **Code splitting:** each page is its own chunk, loaded by the router when you first go to it, and
+  preloaded when you hover or focus a link to it. A first visit downloads the app shell (about
+  114 KB gzipped: React, the router, TanStack Query, Zod) plus that page's chunk: 114–135 KB per
+  page, against a 150 KB budget that `npm run check-bundle` enforces in CI. The profile form's
+  libraries (react-hook-form) load only on the profile page.
+- **Zod mini:** schemas use `zod/mini`, which validates the same way but tree-shakes, saving about
+  16 KB gzipped on every page.
+- **Fewer requests:** opening an order from the history page shows it from the list's cache with no
+  request. Paid and declined orders never change, so they are never refetched; pending ones are
+  checked at once and then polled.
+- **Web Vitals:** in development, LCP, INP and CLS are logged to the browser console.
+- **Lighthouse** (production build, localhost): Performance 100 on every page, mobile and desktop;
+  mobile LCP 0.8 s, total blocking time 0–20 ms, layout shift under 0.01.
+
 ## Layout
 
 ```

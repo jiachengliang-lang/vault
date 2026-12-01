@@ -9,6 +9,8 @@ const gateway = process.env.VAULT_GATEWAY ?? 'http://localhost:8080'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // dist/.vite/manifest.json maps each page to its chunks; scripts/check-bundle.ts reads it.
+  build: { manifest: true },
   server: {
     port: 5173,
     proxy: { '/v1': gateway },

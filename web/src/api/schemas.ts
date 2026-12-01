@@ -1,4 +1,5 @@
-import { z } from 'zod'
+// zod/mini: the same validation as zod, as plain functions, so the bundle only carries what's used.
+import * as z from 'zod/mini'
 
 // Shapes of the gateway's responses (internal/gateway). Every response is parsed with one of these,
 // so if the backend ever changes shape the app fails at the boundary with a clear error instead of
@@ -10,14 +11,14 @@ export type OrderStatus = z.infer<typeof OrderStatusSchema>
 export const OrderSchema = z.object({
   order_id: z.uuid(),
   status: OrderStatusSchema,
-  amount_cents: z.number().int().positive(),
+  amount_cents: z.int().check(z.positive()),
   created_at: z.iso.datetime({ offset: true }),
 })
 export type Order = z.infer<typeof OrderSchema>
 
 export const OrderPageSchema = z.object({
   orders: z.array(OrderSchema),
-  next_cursor: z.string().optional(), // absent on the last page
+  next_cursor: z.optional(z.string()), // absent on the last page
 })
 export type OrderPage = z.infer<typeof OrderPageSchema>
 

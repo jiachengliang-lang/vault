@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import { server } from '../test/server'
 import { api, ApiError } from './client'
 import { checkout } from './vault'

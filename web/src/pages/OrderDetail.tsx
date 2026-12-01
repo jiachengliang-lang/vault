@@ -1,10 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import type { UseQueryResult } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { InfiniteData, QueryClient, UseQueryResult } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getOrder } from '../api/vault'
 import { useSession } from '../auth/useAuth'
-import type { Order } from '../api/schemas'
+import type { Order, OrderPage } from '../api/schemas'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { PageHeading } from '../components/PageHeading'
 import { StatusBadge } from '../components/StatusBadge'
@@ -23,12 +23,24 @@ const backLink = (
   </Link>
 )
 
+function findInHistory(queryClient: QueryClient, id: string): Order | undefined {
+  const history = queryClient.getQueryData<InfiniteData<OrderPage>>(['orders', 'list'])
+  return history?.pages.flatMap((p) => p.orders).find((o) => o.order_id === id)
+}
+
 export function OrderDetail() {
   const { token } = useSession()
   const { id = '' } = useParams()
+  const queryClient = useQueryClient()
   const order = useQuery({
     queryKey: ['orders', 'detail', id],
     queryFn: ({ signal }) => getOrder(token, id, signal),
+    // Coming from the history page, the order is already in the list's cache: show it at once.
+    initialData: () => findInHistory(queryClient, id),
+    initialDataUpdatedAt: () => queryClient.getQueryState(['orders', 'list'])?.dataUpdatedAt,
+    // A paid or declined order never changes again, so it is never refetched. A pending one is
+    // always stale, so it is checked on arrival and then polled until it settles.
+    staleTime: (q) => (q.state.data?.status === 'PENDING' ? 0 : Infinity),
     refetchInterval: (q) => (q.state.data?.status === 'PENDING' ? POLL_MS : false),
   })
 

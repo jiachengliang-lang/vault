@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useBlocker } from 'react-router-dom'
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import { ApiError } from '../api/client'
 import type { Profile as ProfileData } from '../api/schemas'
 import { deleteMe, getProfile, putProfile } from '../api/vault'
@@ -18,12 +18,13 @@ import { TextField } from '../components/ui/TextField'
 import { PageHeading } from '../components/PageHeading'
 
 const ProfileFormSchema = z.object({
-  email: z
+  email: z.pipe(
+    z.string().check(z.trim(), z.minLength(1, { error: 'Enter your email address.' })),
+    z.email({ error: 'Enter a valid email address, like you@example.com.' }),
+  ),
+  address: z
     .string()
-    .trim()
-    .min(1, { error: 'Enter your email address.' })
-    .pipe(z.email({ error: 'Enter a valid email address, like you@example.com.' })),
-  address: z.string().trim().max(200, { error: 'Keep the address under 200 characters.' }),
+    .check(z.trim(), z.maxLength(200, { error: 'Keep the address under 200 characters.' })),
 })
 type ProfileForm = z.infer<typeof ProfileFormSchema>
 
