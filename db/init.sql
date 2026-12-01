@@ -31,6 +31,9 @@ CREATE TABLE orders (
 -- The reconciler looks for orders stuck PENDING. Only PENDING rows are indexed, so it stays tiny
 -- however many orders there are: a checkout moves its order out within a second.
 CREATE INDEX orders_pending_by_age ON orders (created_at) WHERE status = 'PENDING';
+-- Order history: one user's orders, newest first. order_id breaks ties between equal timestamps, and
+-- makes each page of GET /v1/orders a single range scan however far back the user pages.
+CREATE INDEX orders_by_user_recent ON orders (user_id, created_at DESC, order_id DESC);
 
 -- Transactional outbox: written in the SAME transaction as the order row,
 -- then a relay publishes it to Kafka and deletes it. Solves the dual-write problem.

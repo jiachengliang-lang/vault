@@ -67,8 +67,42 @@ func (h *Handler) UpdateStatus(ctx context.Context, req *orderapi.UpdateStatusRe
 	return &orderapi.UpdateStatusResponse{Order: toAPI(o)}, nil
 }
 
+// maxPageSize caps ListOrders pages; larger or non-positive limits are clamped, not rejected.
+const maxPageSize = 50
+
+func (h *Handler) ListOrders(ctx context.Context, req *orderapi.ListOrdersRequest) (*orderapi.ListOrdersResponse, error) {
+	userID, err := uuid.Parse(req.UserId)
+	if err != nil {
+		return nil, badRequest("user_id must be a UUID")
+	}
+	limit := min(max(int(req.Limit), 1), maxPageSize)
+	var after *Cursor
+	if req.Cursor != nil && *req.Cursor != "" {
+		c, err := DecodeCursor(*req.Cursor)
+		if err != nil {
+			return nil, toAPIError(err)
+		}
+		after = &c
+	}
+	orders, next, err := h.store.ListByUser(ctx, userID, limit, after)
+	if err != nil {
+		return nil, toAPIError(err)
+	}
+	resp := &orderapi.ListOrdersResponse{Orders: make([]*orderapi.Order, 0, len(orders))}
+	for _, o := range orders {
+		resp.Orders = append(resp.Orders, toAPI(o))
+	}
+	if next != nil {
+		s := next.Encode()
+		resp.NextCursor = &s
+	}
+	return resp, nil
+}
+
 func toAPIError(err error) error {
 	switch {
+	case errors.Is(err, ErrBadCursor):
+		return &orderapi.OrderError{Code: 400, Message: err.Error()}
 	case errors.Is(err, ErrNotFound):
 		return &orderapi.OrderError{Code: 404, Message: err.Error()}
 	case errors.Is(err, ErrInvalidTransition):

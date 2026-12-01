@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"math"
+	"strconv"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -43,6 +45,7 @@ func (g *Gateway) Register(r route.IRouter, secret []byte, limiter *RateLimiter,
 
 	v1 := r.Group("/v1", Auth(secret), limiter.Middleware())
 	v1.POST("/checkout", g.Checkout)
+	v1.GET("/orders", g.ListOrders)
 	v1.GET("/orders/:id", g.GetOrder)
 	v1.PUT("/me/profile", g.PutProfile)
 	v1.GET("/me/profile", g.GetProfile)
@@ -154,6 +157,40 @@ func (g *Gateway) GetOrder(ctx context.Context, c *app.RequestContext) {
 	g.writeOrder(c, 200, resp.Order)
 }
 
+// defaultPageSize is used when ?limit is missing or not a number. The order service clamps the
+// rest (1..50), so the gateway doesn't duplicate that rule.
+const defaultPageSize = 20
+
+type orderPage struct {
+	Orders     []orderView `json:"orders"`
+	NextCursor string      `json:"next_cursor,omitempty"`
+}
+
+// ListOrders returns the caller's orders, newest first, one page at a time. The user ID comes only
+// from the token, so there is no way to ask for someone else's orders.
+func (g *Gateway) ListOrders(ctx context.Context, c *app.RequestContext) {
+	limit, err := strconv.Atoi(c.Query("limit"))
+	if err != nil {
+		limit = defaultPageSize
+	}
+	req := &orderapi.ListOrdersRequest{UserId: c.GetString(ctxUserID), Limit: int32(min(max(limit, 0), math.MaxInt32))}
+	if cursor := c.Query("cursor"); cursor != "" {
+		req.Cursor = &cursor
+	}
+	resp, err := platform.Retry(ctx, g.retries, func() (*orderapi.ListOrdersResponse, error) {
+		return g.orders.ListOrders(ctx, req)
+	})
+	if err != nil {
+		g.writeUpstreamError(ctx, c, "list orders", err)
+		return
+	}
+	page := orderPage{Orders: make([]orderView, 0, len(resp.Orders)), NextCursor: resp.GetNextCursor()}
+	for _, o := range resp.Orders {
+		page.Orders = append(page.Orders, toOrderView(o))
+	}
+	c.JSON(200, page)
+}
+
 // checkoutFailed writes the error and counts the checkout as unavailable if it was a 5xx.
 func (g *Gateway) checkoutFailed(ctx context.Context, c *app.RequestContext, op string, err error) {
 	g.writeUpstreamError(ctx, c, op, err)
@@ -163,7 +200,11 @@ func (g *Gateway) checkoutFailed(ctx context.Context, c *app.RequestContext, op 
 }
 
 func (g *Gateway) writeOrder(c *app.RequestContext, code int, o *orderapi.Order) {
-	c.JSON(code, orderView{OrderID: o.OrderId, Status: o.Status, AmountCents: o.AmountCents, CreatedAt: o.CreatedAt})
+	c.JSON(code, toOrderView(o))
+}
+
+func toOrderView(o *orderapi.Order) orderView {
+	return orderView{OrderID: o.OrderId, Status: o.Status, AmountCents: o.AmountCents, CreatedAt: o.CreatedAt}
 }
 
 // writeUpstreamError maps business errors from downstream services to their HTTP code.

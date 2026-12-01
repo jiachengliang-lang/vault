@@ -119,3 +119,90 @@ func TestUpdateStatusTransitions(t *testing.T) {
 		t.Errorf("unknown order: got %v, want ErrNotFound", err)
 	}
 }
+
+// Paging through a user's history returns every one of their orders exactly once, newest first,
+// and none of anyone else's, including when several orders share a timestamp.
+func TestListByUserPagesNewestFirst(t *testing.T) {
+	s := NewStore(platform.TestPool(t))
+	ctx := context.Background()
+	alice, bob := uuid.New(), uuid.New()
+
+	var want []uuid.UUID // alice's orders, oldest first
+	for i := range 5 {
+		o, _, err := s.Create(ctx, alice, int64(100+i), uuid.NewString())
+		if err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, o.ID)
+	}
+	for range 2 {
+		if _, _, err := s.Create(ctx, bob, 100, uuid.NewString()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Give alice's three newest orders one shared timestamp, so the order_id tie-break decides their order.
+	if _, err := s.db.Exec(ctx,
+		`UPDATE orders SET created_at = now() + interval '1 minute' WHERE order_id = ANY($1)`, want[2:]); err != nil {
+		t.Fatal(err)
+	}
+
+	var got []Order
+	var after *Cursor
+	for pages := 0; ; pages++ {
+		if pages > 5 {
+			t.Fatal("pagination doesn't terminate")
+		}
+		page, next, err := s.ListByUser(ctx, alice, 2, after)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, page...)
+		if next == nil {
+			break
+		}
+		// Round-trip through the API encoding, as the gateway does.
+		c, err := DecodeCursor(next.Encode())
+		if err != nil {
+			t.Fatal(err)
+		}
+		after = &c
+	}
+
+	if len(got) != len(want) {
+		t.Fatalf("got %d orders, want %d", len(got), len(want))
+	}
+	seen := map[uuid.UUID]bool{}
+	for i, o := range got {
+		if o.UserID != alice {
+			t.Fatalf("order %s belongs to %s, not alice", o.ID, o.UserID)
+		}
+		if seen[o.ID] {
+			t.Fatalf("order %s returned twice", o.ID)
+		}
+		seen[o.ID] = true
+		if i > 0 {
+			prev := got[i-1]
+			newer := prev.CreatedAt.After(o.CreatedAt) ||
+				(prev.CreatedAt.Equal(o.CreatedAt) && prev.ID.String() > o.ID.String())
+			if !newer {
+				t.Errorf("orders %d and %d are not newest first", i-1, i)
+			}
+		}
+	}
+}
+
+func TestListByUserEmpty(t *testing.T) {
+	s := NewStore(platform.TestPool(t))
+	page, next, err := s.ListByUser(context.Background(), uuid.New(), 20, nil)
+	if err != nil || len(page) != 0 || next != nil {
+		t.Fatalf("got %v %v %v, want an empty last page", page, next, err)
+	}
+}
+
+func TestDecodeCursorRejectsGarbage(t *testing.T) {
+	for _, s := range []string{"not base64!", "aGVsbG8", "MjAyNi0wMS0wMXxub3QtYS11dWlk"} {
+		if _, err := DecodeCursor(s); !errors.Is(err, ErrBadCursor) {
+			t.Errorf("DecodeCursor(%q): got %v, want ErrBadCursor", s, err)
+		}
+	}
+}

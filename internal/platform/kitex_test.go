@@ -21,6 +21,9 @@ func (*stubOrders) CreateOrder(context.Context, *orderapi.CreateOrderRequest) (*
 func (*stubOrders) GetOrder(context.Context, *orderapi.GetOrderRequest) (*orderapi.GetOrderResponse, error) {
 	return nil, &orderapi.OrderError{Code: 404, Message: "order not found"}
 }
+func (*stubOrders) ListOrders(context.Context, *orderapi.ListOrdersRequest) (*orderapi.ListOrdersResponse, error) {
+	return nil, &orderapi.OrderError{Code: 400, Message: "invalid cursor"}
+}
 func (*stubOrders) UpdateStatus(context.Context, *orderapi.UpdateStatusRequest) (*orderapi.UpdateStatusResponse, error) {
 	return nil, &orderapi.OrderError{Code: 409, Message: "invalid status transition"}
 }

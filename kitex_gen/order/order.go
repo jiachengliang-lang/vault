@@ -309,6 +309,109 @@ var fieldIDToName_UpdateStatusResponse = map[int16]string{
 	1: "order",
 }
 
+type ListOrdersRequest struct {
+	UserId string  `thrift:"user_id,1,required" frugal:"1,required,string" json:"user_id"`
+	Limit  int32   `thrift:"limit,2,required" frugal:"2,required,i32" json:"limit"`
+	Cursor *string `thrift:"cursor,3,optional" frugal:"3,optional,string" json:"cursor,omitempty"`
+}
+
+func NewListOrdersRequest() *ListOrdersRequest {
+	return &ListOrdersRequest{}
+}
+
+func (p *ListOrdersRequest) InitDefault() {
+}
+
+func (p *ListOrdersRequest) GetUserId() (v string) {
+	return p.UserId
+}
+
+func (p *ListOrdersRequest) GetLimit() (v int32) {
+	return p.Limit
+}
+
+var ListOrdersRequest_Cursor_DEFAULT string
+
+func (p *ListOrdersRequest) GetCursor() (v string) {
+	if !p.IsSetCursor() {
+		return ListOrdersRequest_Cursor_DEFAULT
+	}
+	return *p.Cursor
+}
+func (p *ListOrdersRequest) SetUserId(val string) {
+	p.UserId = val
+}
+func (p *ListOrdersRequest) SetLimit(val int32) {
+	p.Limit = val
+}
+func (p *ListOrdersRequest) SetCursor(val *string) {
+	p.Cursor = val
+}
+
+func (p *ListOrdersRequest) IsSetCursor() bool {
+	return p.Cursor != nil
+}
+
+func (p *ListOrdersRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ListOrdersRequest(%+v)", *p)
+}
+
+var fieldIDToName_ListOrdersRequest = map[int16]string{
+	1: "user_id",
+	2: "limit",
+	3: "cursor",
+}
+
+type ListOrdersResponse struct {
+	Orders     []*Order `thrift:"orders,1" frugal:"1,default,list<Order>" json:"orders"`
+	NextCursor *string  `thrift:"next_cursor,2,optional" frugal:"2,optional,string" json:"next_cursor,omitempty"`
+}
+
+func NewListOrdersResponse() *ListOrdersResponse {
+	return &ListOrdersResponse{}
+}
+
+func (p *ListOrdersResponse) InitDefault() {
+}
+
+func (p *ListOrdersResponse) GetOrders() (v []*Order) {
+	return p.Orders
+}
+
+var ListOrdersResponse_NextCursor_DEFAULT string
+
+func (p *ListOrdersResponse) GetNextCursor() (v string) {
+	if !p.IsSetNextCursor() {
+		return ListOrdersResponse_NextCursor_DEFAULT
+	}
+	return *p.NextCursor
+}
+func (p *ListOrdersResponse) SetOrders(val []*Order) {
+	p.Orders = val
+}
+func (p *ListOrdersResponse) SetNextCursor(val *string) {
+	p.NextCursor = val
+}
+
+func (p *ListOrdersResponse) IsSetNextCursor() bool {
+	return p.NextCursor != nil
+}
+
+func (p *ListOrdersResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ListOrdersResponse(%+v)", *p)
+}
+
+var fieldIDToName_ListOrdersResponse = map[int16]string{
+	1: "orders",
+	2: "next_cursor",
+}
+
 type OrderError struct {
 	Code    int32  `thrift:"code,1" frugal:"1,default,i32" json:"code"`
 	Message string `thrift:"message,2" frugal:"2,default,string" json:"message"`
@@ -356,6 +459,8 @@ type OrderService interface {
 	GetOrder(ctx context.Context, req *GetOrderRequest) (r *GetOrderResponse, err error)
 
 	UpdateStatus(ctx context.Context, req *UpdateStatusRequest) (r *UpdateStatusResponse, err error)
+
+	ListOrders(ctx context.Context, req *ListOrdersRequest) (r *ListOrdersResponse, err error)
 }
 
 type OrderServiceCreateOrderArgs struct {
@@ -636,6 +741,100 @@ func (p *OrderServiceUpdateStatusResult) String() string {
 }
 
 var fieldIDToName_OrderServiceUpdateStatusResult = map[int16]string{
+	0: "success",
+	1: "err",
+}
+
+type OrderServiceListOrdersArgs struct {
+	Req *ListOrdersRequest `thrift:"req,1" frugal:"1,default,ListOrdersRequest" json:"req"`
+}
+
+func NewOrderServiceListOrdersArgs() *OrderServiceListOrdersArgs {
+	return &OrderServiceListOrdersArgs{}
+}
+
+func (p *OrderServiceListOrdersArgs) InitDefault() {
+}
+
+var OrderServiceListOrdersArgs_Req_DEFAULT *ListOrdersRequest
+
+func (p *OrderServiceListOrdersArgs) GetReq() (v *ListOrdersRequest) {
+	if !p.IsSetReq() {
+		return OrderServiceListOrdersArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+func (p *OrderServiceListOrdersArgs) SetReq(val *ListOrdersRequest) {
+	p.Req = val
+}
+
+func (p *OrderServiceListOrdersArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *OrderServiceListOrdersArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("OrderServiceListOrdersArgs(%+v)", *p)
+}
+
+var fieldIDToName_OrderServiceListOrdersArgs = map[int16]string{
+	1: "req",
+}
+
+type OrderServiceListOrdersResult struct {
+	Success *ListOrdersResponse `thrift:"success,0,optional" frugal:"0,optional,ListOrdersResponse" json:"success,omitempty"`
+	Err     *OrderError         `thrift:"err,1,optional" frugal:"1,optional,OrderError" json:"err,omitempty"`
+}
+
+func NewOrderServiceListOrdersResult() *OrderServiceListOrdersResult {
+	return &OrderServiceListOrdersResult{}
+}
+
+func (p *OrderServiceListOrdersResult) InitDefault() {
+}
+
+var OrderServiceListOrdersResult_Success_DEFAULT *ListOrdersResponse
+
+func (p *OrderServiceListOrdersResult) GetSuccess() (v *ListOrdersResponse) {
+	if !p.IsSetSuccess() {
+		return OrderServiceListOrdersResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var OrderServiceListOrdersResult_Err_DEFAULT *OrderError
+
+func (p *OrderServiceListOrdersResult) GetErr() (v *OrderError) {
+	if !p.IsSetErr() {
+		return OrderServiceListOrdersResult_Err_DEFAULT
+	}
+	return p.Err
+}
+func (p *OrderServiceListOrdersResult) SetSuccess(x interface{}) {
+	p.Success = x.(*ListOrdersResponse)
+}
+func (p *OrderServiceListOrdersResult) SetErr(val *OrderError) {
+	p.Err = val
+}
+
+func (p *OrderServiceListOrdersResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *OrderServiceListOrdersResult) IsSetErr() bool {
+	return p.Err != nil
+}
+
+func (p *OrderServiceListOrdersResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("OrderServiceListOrdersResult(%+v)", *p)
+}
+
+var fieldIDToName_OrderServiceListOrdersResult = map[int16]string{
 	0: "success",
 	1: "err",
 }

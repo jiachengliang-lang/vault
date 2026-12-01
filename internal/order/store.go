@@ -3,8 +3,10 @@ package order
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -26,6 +28,7 @@ var (
 	ErrNotFound          = errors.New("order not found")
 	ErrKeyReuse          = errors.New("idempotency key already used with a different amount")
 	ErrInvalidTransition = errors.New("invalid status transition")
+	ErrBadCursor         = errors.New("invalid cursor")
 )
 
 type Order struct {
@@ -102,6 +105,78 @@ func (s *Store) Get(ctx context.Context, id uuid.UUID) (Order, error) {
 		return Order{}, ErrNotFound
 	}
 	return o, err
+}
+
+// Cursor marks a position in a user's order history: the last order of the previous page.
+// Ordering by (created_at, order_id) rather than created_at alone keeps it exact when two orders
+// share a timestamp.
+type Cursor struct {
+	CreatedAt time.Time
+	OrderID   uuid.UUID
+}
+
+// Encode returns the cursor as an opaque string for the API: base64url of "<RFC 3339 nano>|<order id>".
+func (c Cursor) Encode() string {
+	return base64.RawURLEncoding.EncodeToString([]byte(c.CreatedAt.UTC().Format(time.RFC3339Nano) + "|" + c.OrderID.String()))
+}
+
+// DecodeCursor parses a string from Encode. Anything else is ErrBadCursor.
+func DecodeCursor(s string) (Cursor, error) {
+	raw, err := base64.RawURLEncoding.DecodeString(s)
+	if err != nil {
+		return Cursor{}, ErrBadCursor
+	}
+	ts, id, ok := strings.Cut(string(raw), "|")
+	if !ok {
+		return Cursor{}, ErrBadCursor
+	}
+	t, err := time.Parse(time.RFC3339Nano, ts)
+	if err != nil {
+		return Cursor{}, ErrBadCursor
+	}
+	orderID, err := uuid.Parse(id)
+	if err != nil {
+		return Cursor{}, ErrBadCursor
+	}
+	return Cursor{CreatedAt: t, OrderID: orderID}, nil
+}
+
+// ListByUser returns up to limit of the user's orders, newest first, starting after the cursor
+// (nil for the first page). next is nil on the last page.
+//
+// It pages by key rather than OFFSET: each page is one index range scan on orders_by_user_recent,
+// so page 50 costs the same as page 1, and orders created while someone pages don't shift later pages.
+func (s *Store) ListByUser(ctx context.Context, userID uuid.UUID, limit int, after *Cursor) (orders []Order, next *Cursor, err error) {
+	query := `SELECT ` + orderColumns + ` FROM orders WHERE user_id = $1`
+	args := []any{userID}
+	if after != nil {
+		query += ` AND (created_at, order_id) < ($2, $3)`
+		args = append(args, after.CreatedAt, after.OrderID)
+	}
+	// One extra row says whether another page exists without a separate count.
+	query += fmt.Sprintf(` ORDER BY created_at DESC, order_id DESC LIMIT %d`, limit+1)
+
+	rows, err := s.db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, nil, fmt.Errorf("list orders: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		o, err := scanOrder(rows)
+		if err != nil {
+			return nil, nil, err
+		}
+		orders = append(orders, o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, nil, fmt.Errorf("list orders: %w", err)
+	}
+	if len(orders) > limit {
+		orders = orders[:limit]
+		last := orders[limit-1]
+		next = &Cursor{CreatedAt: last.CreatedAt, OrderID: last.ID}
+	}
+	return orders, next, nil
 }
 
 // UpdateStatus moves a PENDING order to PAID or FAILED. Setting the status it already has

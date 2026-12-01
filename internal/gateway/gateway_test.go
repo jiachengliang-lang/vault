@@ -2,8 +2,10 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"sync"
 	"testing"
@@ -29,6 +31,10 @@ type fakeOrders struct {
 	byKey  map[string]*orderapi.Order
 	byID   map[string]*orderapi.Order
 	failed bool // simulate the order service being down
+
+	lastList   *orderapi.ListOrdersRequest // the last ListOrders request, for asserting what the gateway sent
+	nextCursor *string                     // returned by ListOrders
+	listErr    error                       // returned by ListOrders when set
 }
 
 func newFakeOrders() *fakeOrders {
@@ -58,6 +64,23 @@ func (f *fakeOrders) GetOrder(_ context.Context, req *orderapi.GetOrderRequest, 
 		return nil, &orderapi.OrderError{Code: 404, Message: "order not found"}
 	}
 	return &orderapi.GetOrderResponse{Order: clone(o)}, nil
+}
+
+// ListOrders returns the requested user's orders (in no particular order; paging is the real store's job).
+func (f *fakeOrders) ListOrders(_ context.Context, req *orderapi.ListOrdersRequest, _ ...callopt.Option) (*orderapi.ListOrdersResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.lastList = req
+	if f.listErr != nil {
+		return nil, f.listErr
+	}
+	resp := &orderapi.ListOrdersResponse{NextCursor: f.nextCursor}
+	for _, o := range f.byID {
+		if o.UserId == req.UserId {
+			resp.Orders = append(resp.Orders, clone(o))
+		}
+	}
+	return resp, nil
 }
 
 func (f *fakeOrders) UpdateStatus(_ context.Context, req *orderapi.UpdateStatusRequest, _ ...callopt.Option) (*orderapi.UpdateStatusResponse, error) {
@@ -364,5 +387,82 @@ func TestSupportAccessNeedsRoleAndReason(t *testing.T) {
 	last := h.users.accessors[len(h.users.accessors)-1]
 	if !strings.HasPrefix(last.Actor, "support:") || last.Reason != "ticket-4821-refund" {
 		t.Errorf("audited as %+v, want the staff identity and their reason", last)
+	}
+}
+
+func TestListOrdersRequiresAuth(t *testing.T) {
+	h := newHarness(t, nil)
+	if got := ut.PerformRequest(h.engine, "GET", "/v1/orders", nil).Code; got != 401 {
+		t.Fatalf("got %d, want 401", got)
+	}
+}
+
+// The user comes from the token only: a user_id in the query string is ignored.
+func TestListOrdersOnlyListsTheCallersOrders(t *testing.T) {
+	h := newHarness(t, nil)
+	aliceID, bobID := uuid.New(), uuid.New()
+	alice, bob := token(t, aliceID), token(t, bobID)
+	h.checkout(alice, "k1", 100)
+	h.checkout(bob, "k1", 200)
+
+	r := h.do("GET", "/v1/orders?user_id="+bobID.String(), alice, "")
+	if r.Code != 200 {
+		t.Fatalf("got %d %s", r.Code, r.Body.String())
+	}
+	if h.orders.lastList.UserId != aliceID.String() {
+		t.Errorf("asked the order service for user %s, want alice", h.orders.lastList.UserId)
+	}
+	var page struct {
+		Orders []struct {
+			AmountCents int64 `json:"amount_cents"`
+		} `json:"orders"`
+	}
+	if err := json.Unmarshal(r.Body.Bytes(), &page); err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Orders) != 1 || page.Orders[0].AmountCents != 100 {
+		t.Errorf("got %s, want only alice's order", r.Body.String())
+	}
+	if strings.Contains(r.Body.String(), "next_cursor") {
+		t.Errorf("last page should omit next_cursor: %s", r.Body.String())
+	}
+}
+
+func TestListOrdersPassesLimitAndCursor(t *testing.T) {
+	h := newHarness(t, nil)
+	tok := token(t, uuid.New())
+	next := "page-2"
+	h.orders.nextCursor = &next
+
+	for _, tc := range []struct {
+		query      string
+		wantLimit  int32
+		wantCursor string
+	}{
+		{"", defaultPageSize, ""},
+		{"?limit=abc", defaultPageSize, ""},
+		{"?limit=7&cursor=xyz", 7, "xyz"},
+		{"?limit=-5", 0, ""}, // the order service clamps it to 1
+		{"?limit=99999999999", math.MaxInt32, ""},
+	} {
+		r := h.do("GET", "/v1/orders"+tc.query, tok, "")
+		if r.Code != 200 {
+			t.Fatalf("%q: got %d", tc.query, r.Code)
+		}
+		got := h.orders.lastList
+		if got.Limit != tc.wantLimit || got.GetCursor() != tc.wantCursor {
+			t.Errorf("%q: sent limit %d cursor %q, want %d %q", tc.query, got.Limit, got.GetCursor(), tc.wantLimit, tc.wantCursor)
+		}
+		if !strings.Contains(r.Body.String(), `"next_cursor":"page-2"`) {
+			t.Errorf("%q: response is missing next_cursor: %s", tc.query, r.Body.String())
+		}
+	}
+}
+
+func TestListOrdersMapsBadCursorTo400(t *testing.T) {
+	h := newHarness(t, nil)
+	h.orders.listErr = &orderapi.OrderError{Code: 400, Message: "invalid cursor"}
+	if r := h.do("GET", "/v1/orders?cursor=junk", token(t, uuid.New()), ""); r.Code != 400 {
+		t.Fatalf("got %d %s, want 400", r.Code, r.Body.String())
 	}
 }

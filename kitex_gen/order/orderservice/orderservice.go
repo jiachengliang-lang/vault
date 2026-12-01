@@ -34,6 +34,13 @@ var serviceMethods = map[string]kitex.MethodInfo{
 		false,
 		kitex.WithStreamingMode(kitex.StreamingNone),
 	),
+	"ListOrders": kitex.NewMethodInfo(
+		listOrdersHandler,
+		newOrderServiceListOrdersArgs,
+		newOrderServiceListOrdersResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingNone),
+	),
 }
 
 var (
@@ -172,6 +179,30 @@ func newOrderServiceUpdateStatusResult() interface{} {
 	return order.NewOrderServiceUpdateStatusResult()
 }
 
+func listOrdersHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	realArg := arg.(*order.OrderServiceListOrdersArgs)
+	realResult := result.(*order.OrderServiceListOrdersResult)
+	success, err := handler.(order.OrderService).ListOrders(ctx, realArg.Req)
+	if err != nil {
+		switch v := err.(type) {
+		case *order.OrderError:
+			realResult.Err = v
+		default:
+			return err
+		}
+	} else {
+		realResult.Success = success
+	}
+	return nil
+}
+func newOrderServiceListOrdersArgs() interface{} {
+	return order.NewOrderServiceListOrdersArgs()
+}
+
+func newOrderServiceListOrdersResult() interface{} {
+	return order.NewOrderServiceListOrdersResult()
+}
+
 type kClient struct {
 	c client.Client
 }
@@ -215,6 +246,20 @@ func (p *kClient) UpdateStatus(ctx context.Context, req *order.UpdateStatusReque
 	_args.Req = req
 	var _result order.OrderServiceUpdateStatusResult
 	if err = p.c.Call(ctx, "UpdateStatus", &_args, &_result); err != nil {
+		return
+	}
+	switch {
+	case _result.Err != nil:
+		return r, _result.Err
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) ListOrders(ctx context.Context, req *order.ListOrdersRequest) (r *order.ListOrdersResponse, err error) {
+	var _args order.OrderServiceListOrdersArgs
+	_args.Req = req
+	var _result order.OrderServiceListOrdersResult
+	if err = p.c.Call(ctx, "ListOrders", &_args, &_result); err != nil {
 		return
 	}
 	switch {

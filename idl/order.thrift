@@ -39,8 +39,19 @@ struct UpdateStatusResponse {
     1: Order order
 }
 
+struct ListOrdersRequest {
+    1: required string user_id
+    2: required i32    limit          // 1..50
+    3: optional string cursor         // opaque; from the previous page's next_cursor
+}
+struct ListOrdersResponse {
+    1: list<Order> orders
+    2: optional string next_cursor    // absent on the last page
+}
+
 service OrderService {
     CreateOrderResponse  CreateOrder(1: CreateOrderRequest req)   throws (1: OrderError err)
     GetOrderResponse     GetOrder(1: GetOrderRequest req)         throws (1: OrderError err)
     UpdateStatusResponse UpdateStatus(1: UpdateStatusRequest req) throws (1: OrderError err)
+    ListOrdersResponse   ListOrders(1: ListOrdersRequest req)     throws (1: OrderError err)
 }

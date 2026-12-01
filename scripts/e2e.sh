@@ -43,6 +43,15 @@ call POST /v1/checkout "$TOKEN" '{"amount_cents": 2000000}' "$KEY-big"; expect "
 call POST /v1/checkout "" '{"amount_cents": 1999}' "$KEY-anon";        expect "no token" 401
 call GET "/v1/orders/$ORDER" "$TOKEN";                                  expect "owner reads the order" 200
 call GET "/v1/orders/$ORDER" "$STAFF";                                  expect "someone else's order" 404
+# This user has two orders: $ORDER, then the declined one. One per page, newest first.
+call GET "/v1/orders?limit=1" "$TOKEN";                                 expect "list orders, page 1" 200
+[ "$(echo "$body" | json '["orders"][0]["status"]')" = FAILED ] && ok "newest order (the declined one) is first" || fail "page 1: $body"
+CURSOR=$(echo "$body" | json '.get("next_cursor", "")')
+[ -n "$CURSOR" ] && ok "page 1 has a next_cursor" || fail "page 1 has no next_cursor: $body"
+call GET "/v1/orders?limit=1&cursor=$CURSOR" "$TOKEN";                  expect "list orders, page 2" 200
+[ "$(echo "$body" | json '["orders"][0]["order_id"]')" = "$ORDER" ] && ok "page 2 is the paid order" || fail "page 2: $body"
+[ "$(echo "$body" | json '.get("next_cursor", "")')" = "" ] && ok "last page has no next_cursor" || fail "page 2 has a next_cursor: $body"
+call GET "/v1/orders?cursor=junk" "$TOKEN";                             expect "garbage cursor" 400
 [ "$(q "SELECT count(*) FROM payments WHERE order_id = '$ORDER'")" = 1 ] && ok "charged exactly once" || fail "payment count != 1"
 
 echo "== Profile and privacy"

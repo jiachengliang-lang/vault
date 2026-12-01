@@ -65,6 +65,7 @@ to cost a few cents an hour. `make aws-up` deploys it and `make aws-down` remove
 | Endpoint | What it does |
 |---|---|
 | `POST /v1/checkout` | Create and pay for an order. Needs a token and an `Idempotency-Key` header. |
+| `GET /v1/orders?limit=&cursor=` | List your orders, newest first. Pages hold up to 50 (default 20); pass the previous page's `next_cursor` to get the next. |
 | `GET /v1/orders/:id` | Get one of your orders. |
 | `PUT /v1/me/profile` | Save your email and address (stored encrypted). |
 | `GET /v1/me/profile` | Read your profile. |
