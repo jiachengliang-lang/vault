@@ -3,7 +3,9 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { Checkout } from './pages/Checkout'
 import { NotFound } from './pages/NotFound'
-import { Placeholder } from './pages/Placeholder'
+import { OrderDetail } from './pages/OrderDetail'
+import { Orders } from './pages/Orders'
+import { Profile } from './pages/Profile'
 import { SignIn } from './pages/SignIn'
 import { Root } from './Root'
 
@@ -21,9 +23,9 @@ export const routes: RouteObject[] = [
         ),
         children: [
           { index: true, element: <Checkout /> },
-          { path: '/orders', element: <Placeholder title="Orders" /> },
-          { path: '/orders/:id', element: <Placeholder title="Order" /> },
-          { path: '/profile', element: <Placeholder title="Profile" /> },
+          { path: '/orders', element: <Orders /> },
+          { path: '/orders/:id', element: <OrderDetail /> },
+          { path: '/profile', element: <Profile /> },
         ],
       },
       { path: '*', element: <NotFound /> },

@@ -1,6 +1,13 @@
 # Vault web app
 
-A React + TypeScript front end for Vault's gateway: checkout, order history and profile.
+A React + TypeScript front end for Vault's gateway:
+
+- **Checkout:** pay an amount; failures are retried with the same idempotency key, so a payment is
+  charged at most once.
+- **Orders:** your order history, newest first, a page at a time; each order's detail page keeps
+  checking a pending order until it finishes.
+- **Profile:** your email and address (encrypted per user by the backend), with validation and a
+  warning before leaving unsaved changes; and account deletion, which makes the data unreadable.
 
 ## Run it
 
@@ -54,8 +61,9 @@ charged at most once however many requests reach the server. To watch it happen:
 src/
   api/          typed fetch wrapper, one function per endpoint, Zod schemas for every response
   auth/         token decoding, session context, route guard, 401 handling
-  components/   layout, error boundary, and ui/ (Button, TextField, Card, Alert, Badge, Spinner)
-  lib/          theme (light / dark / system)
+  components/   layout, error boundary, confirm dialog, status badge, and ui/ (Button, TextField,
+                Card, Alert, Badge, Spinner)
+  lib/          money parsing (integer cents), dates, theme (light / dark / system)
   pages/        one component per route
   mocks/        MSW handlers that mimic the gateway
   test/         test setup and helpers
