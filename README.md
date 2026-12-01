@@ -50,6 +50,9 @@ Run the same command again and you get the same order back, with `Idempotent-Rep
 
 Grafana is at http://localhost:3000 and Jaeger (traces) is at http://localhost:16686.
 
+There's also a web app in [`web/`](web/README.md) (React + TypeScript): `cd web && npm install && npm run dev`, then open
+http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`.
+
 ![Grafana dashboard](docs/dashboard.png)
 
 Part of the Grafana dashboard with 200 checkouts a second running.
