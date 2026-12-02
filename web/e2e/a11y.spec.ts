@@ -57,6 +57,9 @@ test('the first Tab press reveals the skip link, and it moves focus to the main 
 }) => {
   await signIn(page)
   await page.goto('/orders')
+  // Wait for the page: pages load as separate chunks, and a Tab pressed before one arrives lands
+  // on whatever is there yet.
+  await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeVisible()
   await page.keyboard.press('Tab')
   const skip = page.getByRole('link', { name: 'Skip to main content' })
   await expect(skip).toBeFocused()
