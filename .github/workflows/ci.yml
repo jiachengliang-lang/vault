@@ -51,6 +51,16 @@ jobs:
       - name: Browser end-to-end tests (Playwright)
         working-directory: web
         run: npx playwright test
+      # Again, against the production build served by the gateway (WEB_DIR), as on AWS, and loaded
+      # over plain HTTP from the runner's own network address rather than localhost. That makes the
+      # page a non-secure context, as on AWS, where browsers hide APIs like crypto.randomUUID.
+      - name: Browser end-to-end tests against the gateway-served build, over plain HTTP
+        working-directory: web
+        run: |
+          npm run build
+          HTTP_ADDR=:8085 ADMIN_ADDR=:8095 WEB_DIR=dist nohup ../bin/gateway > ../logs/gateway-web.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8095/readyz >/dev/null && break; sleep 1; done
+          BASE_URL="http://$(hostname -I | awk '{print $1}'):8085" npx playwright test
 
       - name: Service logs
         if: failure()

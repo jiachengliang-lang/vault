@@ -14,6 +14,7 @@ import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { formatCents, parseAmount } from '../lib/money'
 import { PageHeading } from '../components/PageHeading'
+import { randomId } from '../lib/ids'
 
 /**
  * One checkout attempt. Its idempotency key is made when the person presses Pay and is reused for
@@ -108,7 +109,7 @@ export function Checkout() {
       return
     }
     if (!attempt.current || attempt.current.cents !== parsed.cents) {
-      attempt.current = { key: crypto.randomUUID(), cents: parsed.cents }
+      attempt.current = { key: randomId(), cents: parsed.cents }
     }
     void run(attempt.current)
   }

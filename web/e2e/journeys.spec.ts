@@ -88,6 +88,8 @@ async function tabTo(page: Page, name: string | RegExp) {
 
 test('the checkout journey works with the keyboard alone', async ({ page }) => {
   await page.goto('/signin')
+  // Wait for the page: its code loads separately, and Tab pressed before it arrives goes nowhere.
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
   await tabTo(page, 'Access token')
   await page.keyboard.type(mintToken())
   await tabTo(page, 'Sign in') // the token field is a textarea, where Enter is a newline
