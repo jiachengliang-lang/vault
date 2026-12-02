@@ -1,6 +1,6 @@
 # Vault web app
 
-A React + TypeScript front end for Vault's gateway:
+A React + TypeScript front end for Vault's gateway. Live demo: **https://vault-demo-aru.pages.dev**.
 
 - **Checkout:** pay an amount; failures are retried with the same idempotency key, so a payment is
   charged at most once.
@@ -8,6 +8,11 @@ A React + TypeScript front end for Vault's gateway:
   checking a pending order until it finishes.
 - **Profile:** your email and address (encrypted per user by the backend), with validation and a
   warning before leaving unsaved changes; and account deletion, which makes the data unreadable.
+
+The design is built around one idea: every payment attempt is a numbered claim ticket you keep until
+it's honoured once. The ticket's number is the attempt's idempotency key, so a retried payment visibly
+keeps its ticket. [DESIGN.md](DESIGN.md) records the system (colors, type, components) and
+[PRODUCT.md](PRODUCT.md) who it's for.
 
 ## Run it
 
@@ -109,10 +114,12 @@ tests use (`src/mocks/handlers.ts`) answers the API through MSW's service worker
 as static files and shared as a link. Visitors start signed in as a new user. A banner says the back
 end is simulated and links to this repository, and its **Simulate a payment outage** switch makes
 checkouts fail with 503 the way a payment outage does: the page retries with one idempotency key,
-and the banner lists each request, so you can watch the retries share the key and the order get
-charged once. Storybook is built into `dist/storybook`, so the component library is at `/storybook`.
+and once you pay, the banner shows a chip per payment attempt with its ticket number, how many
+requests the simulated back end received for it and how many times it took money ("5 requests ·
+charged once"). Those counts come from the simulated back end, not the page, so a retried payment
+visibly adds up to one charge. Storybook is built into `dist/storybook`, so the component library is at `/storybook`.
 
-![The demo after a simulated outage: four 503s and a replay, all with one key](../docs/web-demo.png)
+![The demo after a simulated outage: five requests for one ticket, charged once](../docs/web-demo.png)
 
 Try it locally with `npm run build:demo && npm run preview:demo` (http://localhost:4174).
 `npx playwright test -c playwright.demo.config.ts` tests it, outage included; CI runs that too. With
@@ -154,7 +161,7 @@ and any CSP violation fails a test.
 
 - **Code splitting:** each page is its own chunk, loaded by the router when you first go to it, and
   preloaded when you hover or focus a link to it. A first visit downloads the app shell (about
-  114 KB gzipped: React, the router, TanStack Query, Zod) plus that page's chunk: 114–135 KB per
+  115 KB gzipped: React, the router, TanStack Query, Zod) plus that page's chunk: 115–136 KB per
   page, against a 150 KB budget that `npm run check-bundle` enforces in CI. The profile form's
   libraries (react-hook-form) load only on the profile page.
 - **Zod mini:** schemas use `zod/mini`, which validates the same way but tree-shakes, saving about
@@ -172,13 +179,15 @@ and any CSP violation fails a test.
 src/
   api/          typed fetch wrapper, one function per endpoint, Zod schemas for every response
   auth/         token decoding, session context, route guard, 401 handling
-  components/   layout, error boundary, confirm dialog, status badge, and ui/ (Button, TextField,
-                Card, Alert, Badge, Spinner)
-  lib/          money parsing (integer cents), dates, theme (light / dark / system)
+  components/   layout, page header, ticket, money, order progress, error boundary, confirm dialog,
+                status badge, and ui/ (Button, TextField, Card, Alert, Badge, Spinner, Icon)
+  lib/          money parsing (integer cents), dates, ticket numbers, theme (light / dark / system)
   pages/        one component per route
-  mocks/        MSW handlers that mimic the gateway
+  mocks/        MSW handlers that mimic the gateway (tests and the demo)
+  demo/         the demo build: starts the simulated gateway, the banner and its outage switch
   test/         test setup and helpers
-e2e/            Playwright journeys
+e2e/            Playwright journeys against the real services
+e2e-demo/       Playwright tests of the demo build
 .storybook/     Storybook config: the app's stylesheet and a light/dark toolbar switch
 ```
 
@@ -186,4 +195,6 @@ Stories sit next to their components (`Button.stories.tsx`), one per state: defa
 disabled, error, long text and dark theme.
 
 Colors are design tokens in `src/index.css`, mapped into Tailwind, so components never use raw colors
-and dark mode is just a second set of token values.
+and dark mode is just a second set of token values. Fonts are self-hosted (the CSP allows only this
+origin): Atkinson Hyperlegible Next for text, Bricolage Grotesque for money and page titles, and
+Atkinson Hyperlegible Mono for IDs and ticket numbers.

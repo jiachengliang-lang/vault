@@ -13,7 +13,30 @@ What it does:
 - Every read of personal data is recorded in an audit log that detects tampering.
 
 Built with Go, CloudWeGo (Kitex and Hertz), PostgreSQL, Kafka (Redpanda), Docker Compose, OpenTelemetry,
-Prometheus and Grafana. On AWS: ECS, RDS, KMS and DynamoDB, set up with the CDK.
+Prometheus and Grafana. On AWS: ECS, RDS, KMS and DynamoDB, set up with the CDK. The web app is React and
+TypeScript.
+
+## Live demo
+
+**https://vault-demo-aru.pages.dev**: the web app, running entirely in your browser against a simulated
+gateway, so anyone can try it without the back end. Every payment gets a numbered ticket; the number is
+the payment's idempotency key.
+
+![The demo after a simulated outage: five requests for one ticket, charged once](docs/web-demo.png)
+
+Try it in 30 seconds:
+
+1. Click **$25**, then **Pay**. A ticket prints with its number.
+2. Turn on **Simulate a payment outage** in the top banner, type **10** and click **Pay**. The payment
+   service fails; the page retries on its own with the **same ticket number**, then offers **Try again**.
+3. Turn the outage off and click **Try again**. The result says you were charged only once, and the
+   banner's chip for that ticket reads **5 requests · charged once**, counted by the simulated back end.
+4. Open **Orders**: the $10 payment is there once, not five times.
+
+The demo shows the client half for real (one key per payment, reused on every retry) and simulates the
+server's rules. The real services are checked in CI: on every push they run with Postgres and Kafka,
+a checkout is retried with the same key, and the database must hold exactly one payment for it; then
+the browser tests run against them too. More in [web/README.md](web/README.md#public-demo).
 
 ## Services
 
@@ -50,13 +73,10 @@ Run the same command again and you get the same order back, with `Idempotent-Rep
 
 Grafana is at http://localhost:3000 and Jaeger (traces) is at http://localhost:16686.
 
-There's also a web app in [`web/`](web/README.md) (React + TypeScript): `cd web && npm install && npm run dev`, then open
-http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`.
-In production the gateway serves the app's build itself (`WEB_DIR`, baked into the image), on the
-same origin as the API, with a strict Content-Security-Policy; on AWS it's at the gateway's URL.
-**[Live demo](https://vault-demo-aru.pages.dev)** ([how it works](web/README.md#public-demo)): the app runs entirely in the browser against a simulated
-gateway, with a switch that simulates a payment outage so you can watch retries reuse one
-idempotency key and the order get charged once.
+The web app is in [`web/`](web/README.md): `cd web && npm install && npm run dev`, then open
+http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`. In production the gateway
+serves the app's build itself (`WEB_DIR`, baked into the image), on the same origin as the API, with a
+strict Content-Security-Policy; on AWS it's at the gateway's URL.
 
 ![Grafana dashboard](docs/dashboard.png)
 
