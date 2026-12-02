@@ -76,6 +76,11 @@ charged at most once however many requests reach the server. To watch it happen:
   npx playwright test               # set VAULT_GATEWAY if the gateway isn't on :8080
   ```
 
+  CI runs them on every push, in the `test` job, right after `scripts/e2e.sh` and against the same
+  running services, so the Go services and the web app are tested together. If they fail, the HTML
+  report and a trace of each failed test are uploaded as the `playwright-report` artifact
+  (`npx playwright show-trace <trace.zip>` replays one step by step).
+
 ## Accessibility
 
 Checked by the tests above, on every page:
