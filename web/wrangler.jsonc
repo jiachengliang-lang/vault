@@ -1,0 +1,11 @@
+// Cloudflare Workers config for the public demo (npm run build:demo builds dist/). Static files only:
+// no Worker script. "single-page-application" serves index.html for paths that aren't files, so
+// client-side routes like /orders/<id> work on reload; /storybook/ serves dist/storybook/index.html.
+{
+  "name": "vault-demo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

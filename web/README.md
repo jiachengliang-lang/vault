@@ -115,19 +115,21 @@ Try it locally with `npm run build:demo && npm run preview:demo` (http://localho
 `npx playwright test -c playwright.demo.config.ts` tests it, outage included; CI runs that too.
 The demo code (`src/demo/`, MSW) is left out of the normal build entirely.
 
-### Hosting on Cloudflare Pages
+### Hosting on Cloudflare
 
 Free, and it builds from this repository on every push. In the Cloudflare dashboard: Workers &
-Pages → Create → Pages → Connect to Git, pick this repository, then:
+Pages → Create → Import a repository, pick this repository, then set:
 
-| Setting                | Value                |
-| ---------------------- | -------------------- |
-| Root directory         | `web`                |
-| Build command          | `npm run build:demo` |
-| Build output directory | `dist`               |
+| Setting                                      | Value                 |
+| -------------------------------------------- | --------------------- |
+| Project name                                 | `vault-demo`          |
+| Build command                                | `npm run build:demo`  |
+| Deploy command                               | `npx wrangler deploy` |
+| Advanced settings → Root directory (or Path) | `web`                 |
 
-`web/.node-version` pins Node 22. Pages serves `index.html` for paths that aren't files when the
-site has no top-level `404.html`, so client-side routes work on reload without a redirects file.
+`wrangler.jsonc` tells Cloudflare to serve `dist/` as static files, with `index.html` for any path
+that isn't a file, so client-side routes work on reload. The project name must match its `name`.
+`.node-version` pins Node 22.
 
 ## In production
 
