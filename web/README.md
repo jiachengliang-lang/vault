@@ -101,6 +101,9 @@ In the app itself:
 
 ## Public demo
 
+**Live: https://vault-demo-aru.pages.dev** (component library at
+[/storybook](https://vault-demo-aru.pages.dev/storybook/)).
+
 `npm run build:demo` builds a version that runs entirely in the browser: the same fake gateway the
 tests use (`src/mocks/handlers.ts`) answers the API through MSW's service worker, so it can be hosted
 as static files and shared as a link. Visitors start signed in as a new user. A banner says the back
@@ -112,7 +115,8 @@ charged once. Storybook is built into `dist/storybook`, so the component library
 ![The demo after a simulated outage: four 503s and a replay, all with one key](../docs/web-demo.png)
 
 Try it locally with `npm run build:demo && npm run preview:demo` (http://localhost:4174).
-`npx playwright test -c playwright.demo.config.ts` tests it, outage included; CI runs that too.
+`npx playwright test -c playwright.demo.config.ts` tests it, outage included; CI runs that too. With
+`DEMO_URL=https://vault-demo-aru.pages.dev` the same tests run against the live site.
 The demo code (`src/demo/`, MSW) is left out of the normal build entirely.
 
 ### Hosting on Cloudflare

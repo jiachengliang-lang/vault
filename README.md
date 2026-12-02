@@ -54,7 +54,7 @@ There's also a web app in [`web/`](web/README.md) (React + TypeScript): `cd web 
 http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`.
 In production the gateway serves the app's build itself (`WEB_DIR`, baked into the image), on the
 same origin as the API, with a strict Content-Security-Policy; on AWS it's at the gateway's URL.
-A [demo build](web/README.md#public-demo) runs the app entirely in the browser against a simulated
+**[Live demo](https://vault-demo-aru.pages.dev)** ([how it works](web/README.md#public-demo)): the app runs entirely in the browser against a simulated
 gateway, with a switch that simulates a payment outage so you can watch retries reuse one
 idempotency key and the order get charged once.
 
