@@ -28,7 +28,7 @@ export function PageHeading({ children, title }: { children: string; title?: str
   }, [key, startKey])
 
   return (
-    <h1 ref={ref} tabIndex={-1} className="text-2xl font-semibold">
+    <h1 ref={ref} tabIndex={-1} className="text-[1.75rem] leading-tight font-bold">
       {children}
     </h1>
   )

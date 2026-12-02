@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { PageHeading } from '../components/PageHeading'
+import { Wordmark } from '../components/Wordmark'
 import { IS_DEMO, makeDemoToken } from '../demo/config'
 
 export function SignIn() {
@@ -31,17 +32,20 @@ export function SignIn() {
   }
 
   return (
-    <div className="min-h-dvh px-4 py-10">
-      <div className="mx-auto max-w-lg space-y-6">
-        <header className="flex items-center justify-between">
-          <p className="text-lg font-bold tracking-tight">Vault</p>
+    <div className="min-h-dvh">
+      {/* The teal band runs behind the top of the card, so sign-in reads as the same place as the app. */}
+      <header className="bg-shell pb-24">
+        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3.5">
+          <Wordmark />
           <ThemeToggle />
-        </header>
+        </div>
+      </header>
+      <div className="mx-auto -mt-20 max-w-lg px-4 pb-10">
         <main>
           <Card className="space-y-5">
             <PageHeading>Sign in</PageHeading>
             {notice && <Alert tone="info">{notice}</Alert>}
-            <p className="text-sm text-muted">
+            <p className="text-muted">
               Vault has no login service: tokens come from <code>go run ./cmd/tokengen</code>. Paste
               one below. It stays in this tab only and is cleared when you close it.
             </p>

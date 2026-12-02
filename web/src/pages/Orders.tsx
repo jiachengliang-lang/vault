@@ -11,6 +11,8 @@ import { formatDateTime } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import { PageHeading } from '../components/PageHeading'
 import { preloadOn } from '../pageModules'
+import { Icon } from '../components/ui/Icon'
+import { ticketNumber } from '../lib/ticket'
 
 export const PAGE_SIZE = 20
 
@@ -27,8 +29,11 @@ export function Orders() {
   const rows = orders.data?.pages.flatMap((p) => p.orders) ?? []
 
   return (
-    <div className="space-y-6">
-      <PageHeading>Orders</PageHeading>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <PageHeading>Orders</PageHeading>
+        <p className="text-muted">Everything you’ve paid for, newest first.</p>
+      </div>
 
       {orders.isPending && (
         <Card className="flex items-center gap-3 text-muted">
@@ -45,47 +50,59 @@ export function Orders() {
       )}
 
       {orders.isSuccess && rows.length === 0 && (
-        <Card className="space-y-2 text-center">
-          <p className="font-medium">No orders yet</p>
+        <div className="flex flex-col items-center gap-2 rounded-(--radius-card) border-2 border-dashed border-border px-6 py-12 text-center">
+          <Icon name="ticket" className="size-8 -rotate-12 text-ticket-ink" />
+          <p className="text-lg font-semibold">No orders yet</p>
           <p className="text-muted">
             Orders you pay for appear here.{' '}
-            <Link to="/" className="font-medium text-accent underline underline-offset-4">
+            <Link to="/" className="font-semibold text-link underline hover:decoration-2">
               Make a payment
             </Link>
           </p>
-        </Card>
+        </div>
       )}
 
       {rows.length > 0 && (
-        <Card className="p-0 sm:p-0">
-          <table className="w-full text-sm">
+        <Card flush className="overflow-hidden">
+          <table className="w-full">
             <caption className="sr-only">Your orders, newest first</caption>
             <thead>
-              <tr className="border-b border-border text-left text-muted">
-                <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              <tr className="border-b border-border bg-sunken text-left text-sm text-muted">
+                <th scope="col" className="px-4 py-3 font-semibold sm:px-6">
                   Date
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium sm:px-6">
+                <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell sm:px-6">
+                  Order
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold sm:px-6">
                   Amount
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+                <th scope="col" className="px-4 py-3 font-semibold sm:px-6">
                   Status
                 </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((o) => (
-                <tr key={o.order_id} className="border-b border-border last:border-0">
+                <tr
+                  key={o.order_id}
+                  className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-sunken"
+                >
                   <td className="px-4 py-3 sm:px-6">
                     <Link
                       to={`/orders/${o.order_id}`}
                       {...preloadOn('orderDetail')}
-                      className="font-medium text-accent underline-offset-4 hover:underline"
+                      className="font-semibold text-link underline-offset-4 hover:underline"
                     >
                       {formatDateTime(o.created_at)}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums sm:px-6">
+                  <td className="hidden px-4 py-3 sm:table-cell sm:px-6">
+                    <span className="rounded-md bg-ticket px-2 py-0.5 font-mono text-sm font-semibold text-ticket-ink">
+                      {ticketNumber(o.order_id)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono font-semibold sm:px-6">
                     {formatCents(o.amount_cents)}
                   </td>
                   <td className="px-4 py-3 sm:px-6">

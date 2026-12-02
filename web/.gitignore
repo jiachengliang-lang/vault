@@ -33,3 +33,7 @@ blob-report
 
 # Lighthouse reports (npm run lighthouse)
 lighthouse
+
+# Design review captures (screenshots) and the capture script
+.impeccable/review/
+.impeccable/shots.mjs

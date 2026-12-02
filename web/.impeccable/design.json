@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T05:11:56+00:00",
+  "title": "Design System: Vault",
+  "extensions": {
+    "colorMeta": {
+      "shell-teal": {
+        "role": "secondary",
+        "displayName": "Shell Teal",
+        "tonalRamp": [
+          "#051113",
+          "#081c20",
+          "#0b282c",
+          "#0e3237",
+          "#4c6a6f",
+          "#889c9f",
+          "#c3cecf",
+          "#e7ebec"
+        ]
+      },
+      "shell-ink": {
+        "role": "secondary",
+        "displayName": "Shell Ink",
+        "tonalRamp": [
+          "#484a4a",
+          "#787c7a",
+          "#a8adac",
+          "#d3d9d8",
+          "#f4f9f8",
+          "#f8fbfa",
+          "#fbfdfc",
+          "#fefefe"
+        ]
+      },
+      "shell-muted": {
+        "role": "secondary",
+        "displayName": "Shell Muted",
+        "tonalRamp": [
+          "#323c3b",
+          "#546462",
+          "#768c88",
+          "#94b0ac",
+          "#bed6d2",
+          "#d4e4e1",
+          "#e9f1f0",
+          "#f6faf9"
+        ]
+      },
+      "shell-line": {
+        "role": "secondary",
+        "displayName": "Shell Line",
+        "tonalRamp": [
+          "#0d1b1d",
+          "#162d30",
+          "#1e3f43",
+          "#264f54",
+          "#608388",
+          "#95acb0",
+          "#cad6d7",
+          "#eaeeef"
+        ]
+      },
+      "shell-accent": {
+        "role": "secondary",
+        "displayName": "Shell Accent",
+        "tonalRamp": [
+          "#4d362a",
+          "#805a46",
+          "#b27e62",
+          "#e09e7b",
+          "#ffc7a9",
+          "#ffdac6",
+          "#ffece2",
+          "#fff8f4"
+        ]
+      },
+      "ticket-orange": {
+        "role": "primary",
+        "displayName": "Ticket Orange",
+        "tonalRamp": [
+          "#3a1404",
+          "#612006",
+          "#882e08",
+          "#ab390b",
+          "#d17049",
+          "#e0a086",
+          "#f0d0c2",
+          "#f9ece7"
+        ]
+      },
+      "ticket-orange-hover": {
+        "role": "secondary",
+        "displayName": "Ticket Orange Hover",
+        "tonalRamp": [
+          "#321003",
+          "#521b05",
+          "#732607",
+          "#913009",
+          "#bc6847",
+          "#d29a84",
+          "#e8cdc2",
+          "#f6ebe6"
+        ]
+      },
+      "ticket-paper": {
+        "role": "primary",
+        "displayName": "Ticket Paper",
+        "tonalRamp": [
+          "#4d4641",
+          "#80746c",
+          "#b2a398",
+          "#e0cdbf",
+          "#ffeee2",
+          "#fff4ec",
+          "#fffaf6",
+          "#fffdfb"
+        ]
+      },
+      "ticket-ink": {
+        "role": "primary",
+        "displayName": "Ticket Ink",
+        "tonalRamp": [
+          "#2e1005",
+          "#4d1a09",
+          "#6c240d",
+          "#882e10",
+          "#b3674d",
+          "#cc9a88",
+          "#e6ccc4",
+          "#f5ebe7"
+        ]
+      },
+      "teal-link": {
+        "role": "secondary",
+        "displayName": "Teal Link",
+        "tonalRamp": [
+          "#031f1f",
+          "#053434",
+          "#074848",
+          "#095b5b",
+          "#478d8d",
+          "#84b3b3",
+          "#c2d9d9",
+          "#e6f0f0"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "tonalRamp": [
+          "#464948",
+          "#757978",
+          "#a4a9a8",
+          "#ced5d3",
+          "#eff5f4",
+          "#f4f8f8",
+          "#fafcfb",
+          "#fdfefe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken",
+        "tonalRamp": [
+          "#494a4a",
+          "#797c7b",
+          "#a9adac",
+          "#d5d9d8",
+          "#f5f9f8",
+          "#f8fbfa",
+          "#fcfdfd",
+          "#fefefe"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#050d0e",
+          "#081517",
+          "#0a1d20",
+          "#0d2528",
+          "#4b5f62",
+          "#879496",
+          "#c3cacb",
+          "#e7eaea"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "#161e20",
+          "#243235",
+          "#32454a",
+          "#3f575d",
+          "#768a8f",
+          "#a4b1b4",
+          "#d1d8da",
+          "#edeff0"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#3b403f",
+          "#626b69",
+          "#899693",
+          "#acbcb9",
+          "#d3e0dd",
+          "#e2eae8",
+          "#f0f5f4",
+          "#f9fbfa"
+        ]
+      },
+      "success": {
+        "role": "state",
+        "displayName": "Success",
+        "tonalRamp": [
+          "#071f11",
+          "#0c331d",
+          "#104729",
+          "#145a33",
+          "#518c6b",
+          "#8bb29c",
+          "#c5d9ce",
+          "#e8f0eb"
+        ]
+      },
+      "success-bg": {
+        "role": "state",
+        "displayName": "Success Bg",
+        "tonalRamp": [
+          "#444946",
+          "#717a74",
+          "#9eaaa2",
+          "#c7d6cc",
+          "#e9f6ee",
+          "#f0f9f4",
+          "#f8fcf9",
+          "#fcfefd"
+        ]
+      },
+      "danger": {
+        "role": "state",
+        "displayName": "Danger",
+        "tonalRamp": [
+          "#360b07",
+          "#5a120c",
+          "#7e1811",
+          "#9e1f15",
+          "#c75a52",
+          "#da918c",
+          "#ecc8c5",
+          "#f8e9e8"
+        ]
+      },
+      "danger-bg": {
+        "role": "state",
+        "displayName": "Danger Bg",
+        "tonalRamp": [
+          "#4c4746",
+          "#7e7675",
+          "#b1a5a4",
+          "#dfd0ce",
+          "#fef1ef",
+          "#fef6f4",
+          "#fefafa",
+          "#fffdfd"
+        ]
+      },
+      "warning": {
+        "role": "state",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "#281a00",
+          "#422b00",
+          "#5d3c00",
+          "#754c00",
+          "#a48040",
+          "#c2aa80",
+          "#e0d5bf",
+          "#f3eee6"
+        ]
+      },
+      "warning-bg": {
+        "role": "state",
+        "displayName": "Warning Bg",
+        "tonalRamp": [
+          "#4b4841",
+          "#7e786c",
+          "#b0a898",
+          "#ddd3bf",
+          "#fcf4e2",
+          "#fdf8ec",
+          "#fefbf6",
+          "#fffefb"
+        ]
+      },
+      "info-bg": {
+        "role": "state",
+        "displayName": "Info Bg",
+        "tonalRamp": [
+          "#424747",
+          "#6e7776",
+          "#9ba7a4",
+          "#c2d1cf",
+          "#e6f2f0",
+          "#eef6f5",
+          "#f6fbfa",
+          "#fcfdfd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "One per page; takes focus after in-app navigation."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Result headings, Danger zone, dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything a person reads."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and buttons."
+      },
+      "amount": {
+        "displayName": "Amount",
+        "purpose": "The money on a ticket."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "IDs, ticket numbers, chips, the demo request log."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "0 1px 2px rgb(15 42 46 / 0.08), 0 4px 14px -4px rgb(15 42 46 / 0.14)",
+        "purpose": "Cards, tables, dialogs."
+      },
+      {
+        "name": "ticket",
+        "value": "drop-shadow(0 1px 1px rgb(15 42 46 / 0.1)) drop-shadow(0 6px 14px rgb(15 42 46 / 0.12))",
+        "purpose": "Filter on the ticket wrapper, so the shadow follows the notched mask."
+      },
+      {
+        "name": "pay-glow",
+        "value": "0 2px 8px -2px rgb(194 65 12 / 0.45)",
+        "purpose": "Only under the primary button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ticket-print",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A ticket unrolls downward once when it appears; off under reduced motion."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover and colour transitions on buttons, inputs, rows, nav."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page's one action (Pay).",
+      "html": "<button class=\"ds-btn-primary\">Pay</button>",
+      "css": ".ds-btn-primary{background:var(--vault-accent,#c2410c);color:var(--vault-accent-fg,#fff);font:600 1rem/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;box-shadow:0 2px 8px -2px rgb(194 65 12/.45);cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover{background:var(--vault-accent-hover,#a5360a)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Try again, Load more, Cancel.",
+      "html": "<button class=\"ds-btn-secondary\">Try again</button>",
+      "css": ".ds-btn-secondary{background:var(--vault-surface,#fff);color:var(--vault-fg,#0f2a2e);font:600 1rem/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--vault-border,#c4d6d2);border-radius:8px;cursor:pointer}.ds-btn-secondary:hover{border-color:var(--vault-muted,#48636a);background:var(--vault-sunken,#f2f7f6)}.ds-btn-secondary:focus-visible{outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+    },
+    {
+      "name": "Amount Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with a $ prefix and Mono digits.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Amount (USD)</span><span class=\"ds-wrap\"><span class=\"ds-prefix\">$</span><input class=\"ds-input\" placeholder=\"25.00\"></span></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e)}.ds-label{font-weight:600}.ds-wrap{position:relative}.ds-prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'Atkinson Hyperlegible Mono',monospace;color:var(--vault-muted,#48636a)}.ds-input{width:100%;box-sizing:border-box;padding:10px 12px 10px 32px;border:1.5px solid var(--vault-border,#c4d6d2);border-radius:8px;background:var(--vault-surface,#fff);color:inherit;font:400 1.25rem 'Atkinson Hyperlegible Mono',monospace}.ds-input:hover{border-color:var(--vault-muted,#48636a)}.ds-input:focus-visible{border-color:var(--vault-accent,#c2410c);outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+    },
+    {
+      "name": "Status Tag",
+      "kind": "chip",
+      "refersTo": "status-tag-paid",
+      "description": "Order status as dot plus word.",
+      "html": "<span class=\"ds-tag\"><span class=\"ds-dot\"></span>Paid</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:var(--vault-success-bg,#e2f3e8);color:var(--vault-success,#17663a);font:600 .875rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-dot{width:6px;height:6px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "description": "Teal shell with wordmark and nav; current page underlined in light orange.",
+      "html": "<nav class=\"ds-shell\"><span class=\"ds-mark\">Vault</span><a class=\"ds-nav ds-active\" href=\"#\">Checkout</a><a class=\"ds-nav\" href=\"#\">Orders</a><a class=\"ds-nav\" href=\"#\">Profile</a></nav>",
+      "css": ".ds-shell{display:flex;align-items:center;gap:20px;padding:14px 16px;background:var(--vault-shell,#10393f);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-mark{margin-right:auto;color:var(--vault-shell-fg,#f0f7f5);font-weight:700;font-size:1.25rem}.ds-nav{color:var(--vault-shell-muted,#a8c8c3);font-weight:600;text-decoration:none;padding:4px 0}.ds-nav:hover{color:var(--vault-shell-fg,#f0f7f5)}.ds-active{color:var(--vault-shell-fg,#f0f7f5);box-shadow:inset 0 -2px 0 var(--vault-shell-accent,#ffb48c)}.ds-nav:focus-visible{outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+    },
+    {
+      "name": "Ticket",
+      "kind": "custom",
+      "refersTo": "ticket-stub",
+      "description": "Signature: paper body, punched notches, perforated orange stub with the attempt's number.",
+      "html": "<div class=\"ds-ticket\"><div class=\"ds-body\"><strong>Payment complete</strong><div class=\"ds-amt\">$25.00</div></div><div class=\"ds-stub\"><small>TICKET</small><b>8CC1-C7D5</b></div></div>",
+      "css": ".ds-ticket{--n:12px;--s:136px;display:grid;grid-template-columns:1fr var(--s);border-radius:10px;background:var(--vault-surface,#fff);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e);filter:drop-shadow(0 6px 14px rgb(15 42 46/.12));-webkit-mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}.ds-body{padding:24px}.ds-amt{font:600 2.25rem 'Atkinson Hyperlegible Mono',monospace}.ds-stub{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:var(--vault-ticket,#ffe9d9);color:var(--vault-ticket-ink,#9a3412);border-left:2px dashed rgb(154 52 18/.45)}.ds-stub small{font-weight:600;letter-spacing:.05em}.ds-stub b{font:600 1.05rem 'Atkinson Hyperlegible Mono',monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Claim Ticket",
+    "overview": "Vault's checkout reuses one idempotency key for every retry of a payment attempt, so a payment made during an outage is charged once. The interface turns that key into a numbered claim ticket from a coat check or a dry cleaner: you hand over the payment, you get a ticket, and the same ticket comes back however many times the counter has to look. The ticket, its punched notches and its perforated orange stub are the one signature; everything else is a calm, familiar working product.\n\nThe shell is a deep teal bar over a pale teal ground, with white paper surfaces. Orange belongs to two things only: the action the page exists for (Pay) and the ticket's number. Type is Atkinson Hyperlegible Next, with its Mono sibling for money, IDs and ticket numbers. Light and dark themes are the same world.",
+    "keyCharacteristics": [
+      "A numbered ticket stub carries the payment story on every relevant screen.",
+      "Orange is rare and therefore meaningful: one primary action, plus ticket numbers.",
+      "Money and identifiers are set in mono; everything a person reads is in the sans.",
+      "Standard controls, standard navigation; the world shows up in color, type and the ticket."
+    ],
+    "rules": [
+      {
+        "name": "The Two Jobs of Orange Rule",
+        "body": "Orange means \"act here\" or \"this is your ticket\". Nothing else is orange: not links, not icons, not decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Grey Rule",
+        "body": "No neutral is a true grey. Every neutral leans toward the teal ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Monospace appears only on values a person might compare, copy or read back: money, IDs, ticket numbers. Never on prose or labels for flavor.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Hard Edge Rule",
+        "body": "Every shadow has blur. No zero-blur offset shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep a ticket's number identical across retries of one attempt; that sameness is the point.",
+      "Do give every state honest text: processing, retrying with its count, declined, failed with a request ID.",
+      "Do use the drawn icon set (24px grid, 2px round strokes) for any new icon.",
+      "Do theme browser surfaces from the palette: selection, caret, scrollbars, focus rings."
+    ],
+    "donts": [
+      "Don't use orange for links, decoration or inactive states.",
+      "Don't set prose or labels in Mono to look technical.",
+      "Don't use text glyphs (arrows, checkmarks, emoji) as icons.",
+      "Don't add colored side stripes to alerts or cards, or nest cards.",
+      "Don't load fonts or assets from other origins; the CSP blocks them."
+    ]
+  }
+}

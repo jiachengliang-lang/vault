@@ -44,7 +44,7 @@ export function Profile() {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-2xl space-y-8">
       <PageHeading>Profile</PageHeading>
       {profile.isPending && <ProfileSkeleton />}
       {profile.isError && (
@@ -67,8 +67,8 @@ export function Profile() {
 function ProfileSkeleton() {
   const field = (
     <div className="flex flex-col gap-1.5" aria-hidden="true">
-      <div className="h-5 w-20 rounded bg-bg" />
-      <div className="h-[42px] rounded-lg border border-border bg-bg" />
+      <div className="h-[1.55rem] w-20 rounded bg-sunken" />
+      <div className="h-12 rounded-lg border-[1.5px] border-border bg-sunken" />
     </div>
   )
   return (
@@ -78,7 +78,7 @@ function ProfileSkeleton() {
       <p className="flex items-center gap-2 text-sm text-muted">
         <Spinner label={null} /> Loading your profile…
       </p>
-      <div className="h-10 w-[68px] rounded-lg bg-bg" aria-hidden="true" />
+      <div className="h-11 w-[74px] rounded-lg bg-sunken" aria-hidden="true" />
     </Card>
   )
 }
@@ -198,9 +198,11 @@ function DangerZone() {
   })
 
   return (
-    <Card className="space-y-3 border-danger">
-      <h2 className="text-lg font-semibold">Danger zone</h2>
-      <p className="text-sm text-muted">
+    <section aria-labelledby="danger-zone" className="space-y-3 border-t border-border pt-8">
+      <h2 id="danger-zone" className="text-xl font-bold">
+        Danger zone
+      </h2>
+      <p className="text-muted">
         Deleting your account destroys its encryption key, so your email and address become
         permanently unreadable, including in backups. This can’t be undone.
       </p>
@@ -226,6 +228,6 @@ function DangerZone() {
       >
         <p>Your profile will be permanently unreadable. Your order history stays.</p>
       </ConfirmDialog>
-    </Card>
+    </section>
   )
 }

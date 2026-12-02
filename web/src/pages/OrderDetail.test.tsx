@@ -71,7 +71,7 @@ describe('order detail', () => {
 
     await user.click(screen.getByRole('link', { name: /2026/ }))
     expect(await screen.findByText(order!.order_id)).toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: '← All orders' }))
+    await user.click(screen.getByRole('link', { name: 'All orders' }))
     await user.click(await screen.findByRole('link', { name: /2026/ }))
     await screen.findByText(order!.order_id)
     expect(detailRequests).toBe(0)

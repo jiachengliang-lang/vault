@@ -1,9 +1,17 @@
 import type { HTMLAttributes } from 'react'
 
-export function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
+/**
+ * A sheet of paper on the page: white, a hairline edge, and a soft shadow. Never nest one in another.
+ * flush drops the padding, for content that runs edge to edge (a table).
+ */
+export function Card({
+  className = '',
+  flush = false,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { flush?: boolean }) {
   return (
     <div
-      className={`rounded-(--radius-card) border border-border bg-surface p-5 shadow-sm sm:p-6 ${className}`}
+      className={`rounded-(--radius-card) border border-border bg-surface shadow-(--shadow-paper) ${flush ? '' : 'p-5 sm:p-6'} ${className}`}
       {...rest}
     />
   )

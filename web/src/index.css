@@ -1,54 +1,137 @@
 @import 'tailwindcss';
 
-/* Design tokens. Components use the Tailwind names mapped in @theme below (bg-surface, text-fg,
-   border-border, ...), never raw colors, so a theme is just a different set of these values.
-   Every text/background pair here meets WCAG AA contrast (4.5:1) in both themes. */
-:root {
-  color-scheme: light;
-  --vault-bg: #f6f6f3;
-  --vault-surface: #ffffff;
-  --vault-fg: #1b1b19;
-  --vault-muted: #5c5c57;
-  --vault-border: #d6d6cf;
-  --vault-accent: #1d4ed8;
-  --vault-accent-fg: #ffffff;
-  --vault-success: #17663a;
-  --vault-danger: #b42318;
-  --vault-warning: #8a5a00;
-  --vault-success-bg: #e8f5ec;
-  --vault-danger-bg: #fdecea;
-  --vault-warning-bg: #fdf4e3;
-  --vault-info-bg: #e9effd;
+/* Fonts are self-hosted (the gateway's Content-Security-Policy allows only this origin): Atkinson
+   Hyperlegible Next for the interface, its Mono for amounts, IDs and ticket numbers. Latin only. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-600-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-400-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-600-normal.woff2')
+    format('woff2');
 }
 
+/* Design tokens. Components use the Tailwind names mapped in @theme below (bg-surface, text-fg,
+   border-border, ...), never raw colors, so a theme is just a different set of these values.
+   Every text/background pair here meets WCAG AA contrast (4.5:1) in both themes.
+
+   The world: claim tickets. A deep teal shell, a pale teal ground, white paper, and ticket orange
+   for the one thing you act on (Pay) and the ticket's number. Links are teal, never orange. */
+:root {
+  color-scheme: light;
+  --vault-bg: #eaf2f0;
+  --vault-surface: #ffffff;
+  --vault-sunken: #f2f7f6;
+  --vault-fg: #0f2a2e;
+  --vault-muted: #48636a;
+  --vault-border: #c4d6d2;
+  --vault-shell: #10393f;
+  --vault-shell-fg: #f0f7f5;
+  --vault-shell-muted: #a8c8c3;
+  --vault-shell-line: #2b5a60;
+  --vault-shell-accent: #ffb48c;
+  --vault-accent: #c2410c;
+  --vault-accent-hover: #a5360a;
+  --vault-accent-fg: #ffffff;
+  --vault-focus: #c2410c;
+  --vault-link: #0a6767;
+  --vault-ticket: #ffe9d9;
+  --vault-ticket-ink: #9a3412;
+  --vault-success: #17663a;
+  --vault-danger: #b42318;
+  --vault-warning: #855600;
+  --vault-success-bg: #e2f3e8;
+  --vault-danger-bg: #fdecea;
+  --vault-warning-bg: #fbf0d9;
+  --vault-info-bg: #ddeeeb;
+  --vault-shadow: 15 42 46;
+}
+
+/* Dark: the same world under low light. Paper becomes deep teal, the ticket a burnt-orange stub. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --vault-bg: #111113;
-  --vault-surface: #1b1b1f;
-  --vault-fg: #ececef;
-  --vault-muted: #a3a3ab;
-  --vault-border: #3a3a40;
-  --vault-accent: #8ab4ff;
-  --vault-accent-fg: #0b1220;
+  --vault-bg: #0b191b;
+  --vault-surface: #132729;
+  --vault-sunken: #0f2123;
+  --vault-fg: #e5f0ee;
+  --vault-muted: #9fbbb7;
+  --vault-border: #29444a;
+  --vault-shell: #0a2c31;
+  --vault-shell-fg: #e5f0ee;
+  --vault-shell-muted: #9cc3bd;
+  --vault-shell-line: #1f4a50;
+  --vault-shell-accent: #ffb48c;
+  --vault-accent: #ff8f5a;
+  --vault-accent-hover: #ffa77a;
+  --vault-accent-fg: #1f0c02;
+  --vault-focus: #ffa77a;
+  --vault-link: #6fd3c9;
+  --vault-ticket: #3b2216;
+  --vault-ticket-ink: #ffb48c;
   --vault-success: #6fd08f;
   --vault-danger: #ff8a80;
   --vault-warning: #f0b955;
   --vault-success-bg: #12301f;
   --vault-danger-bg: #3a1714;
   --vault-warning-bg: #352710;
-  --vault-info-bg: #16233d;
+  --vault-info-bg: #12302f;
+  --vault-shadow: 0 0 0;
 }
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --color-bg: var(--vault-bg);
   --color-surface: var(--vault-surface);
+  --color-sunken: var(--vault-sunken);
   --color-fg: var(--vault-fg);
   --color-muted: var(--vault-muted);
   --color-border: var(--vault-border);
+  --color-shell: var(--vault-shell);
+  --color-shell-fg: var(--vault-shell-fg);
+  --color-shell-muted: var(--vault-shell-muted);
+  --color-shell-line: var(--vault-shell-line);
+  --color-shell-accent: var(--vault-shell-accent);
   --color-accent: var(--vault-accent);
+  --color-accent-hover: var(--vault-accent-hover);
   --color-accent-fg: var(--vault-accent-fg);
+  --color-link: var(--vault-link);
+  --color-ticket: var(--vault-ticket);
+  --color-ticket-ink: var(--vault-ticket-ink);
   --color-success: var(--vault-success);
   --color-danger: var(--vault-danger);
   --color-warning: var(--vault-warning);
@@ -56,29 +139,46 @@
   --color-danger-bg: var(--vault-danger-bg);
   --color-warning-bg: var(--vault-warning-bg);
   --color-info-bg: var(--vault-info-bg);
-  --radius-card: 0.75rem;
+  --radius-card: 0.625rem;
+  --shadow-paper:
+    0 1px 2px rgb(var(--vault-shadow) / 0.08), 0 4px 14px -4px rgb(var(--vault-shadow) / 0.14);
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--vault-border) var(--vault-bg);
+  }
   body {
-    @apply bg-bg text-fg antialiased;
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
+    @apply bg-bg font-sans text-fg antialiased;
+    font-size: 1rem;
+    line-height: 1.55;
+    caret-color: var(--vault-accent);
+  }
+  ::selection {
+    background: var(--vault-ticket);
+    color: var(--vault-ticket-ink);
   }
   /* A visible focus ring on everything keyboard users can reach. Never remove it without a replacement. */
   :focus-visible {
-    outline: 2px solid var(--vault-accent);
+    outline: 2px solid var(--vault-focus);
     outline-offset: 2px;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
   code {
-    @apply rounded bg-bg px-1 py-0.5 font-mono text-[0.9em];
+    @apply rounded bg-sunken px-1 py-0.5 font-mono text-[0.9em];
+  }
+  table {
+    font-variant-numeric: tabular-nums;
   }
   /* People who ask their system for less motion get none: no transitions or animations anywhere.
      (The spinner is static then; the text beside it still says what is loading.) */
@@ -90,6 +190,64 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* A claim ticket: paper with a punched notch at each end of the perforation, and a coloured
+     stub past the perforation. The notches are cut with a mask, so the page shows through them and
+     the drop shadow (on .ticket-shadow, outside the mask) follows the cut shape. Below 640px the stub
+     moves under the body and the perforation turns horizontal. */
+  /* The one authored motion: a ticket prints in, unrolling downward the way a ticket leaves a
+     printer. Short, ease-out, and readable from the first frame; reduced motion turns it off. */
+  @keyframes ticket-print {
+    from {
+      clip-path: inset(0 0 55% 0);
+      translate: 0 -0.375rem;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      translate: 0 0;
+    }
+  }
+  .ticket-shadow {
+    animation: ticket-print 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 1px 1px rgb(var(--vault-shadow) / 0.1))
+      drop-shadow(0 6px 14px rgb(var(--vault-shadow) / 0.12));
+  }
+  .ticket {
+    --notch: 0.75rem;
+    --stub: 8.5rem;
+    display: grid;
+    grid-template-columns: 1fr var(--stub);
+    border-radius: var(--radius-card);
+    background: var(--vault-surface);
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100%
+        51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000)
+        bottom / 100% 51% no-repeat;
+  }
+  .ticket-stub {
+    background: var(--vault-ticket);
+    color: var(--vault-ticket-ink);
+    border-left: 2px dashed color-mix(in srgb, var(--vault-ticket-ink) 45%, transparent);
+  }
+  @media (width < 40rem) {
+    .ticket {
+      --stub: 5.5rem;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto var(--stub);
+      mask:
+        radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub)), #0000 98%, #000) left /
+          51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub)), #0000 98%, #000)
+          right / 51% 100% no-repeat;
+    }
+    .ticket-stub {
+      border-left: 0;
+      border-top: 2px dashed color-mix(in srgb, var(--vault-ticket-ink) 45%, transparent);
     }
   }
 }

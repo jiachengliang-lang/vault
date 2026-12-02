@@ -58,7 +58,7 @@ export function ConfirmDialog({
         if (!busy) onCancel()
       }}
       onClose={() => setTyped('')}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-(--radius-card) border border-border bg-surface p-6 text-fg shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-(--radius-card) border border-border bg-surface p-6 text-fg shadow-(--shadow-paper) backdrop:bg-[rgb(var(--vault-shadow)/0.55)]"
     >
       <form
         method="dialog"
@@ -68,10 +68,10 @@ export function ConfirmDialog({
           if (typed === confirmText && !busy) onConfirm()
         }}
       >
-        <h2 id={titleId} className="text-lg font-semibold">
+        <h2 id={titleId} className="text-xl font-bold">
           {title}
         </h2>
-        <div className="space-y-2 text-sm">{children}</div>
+        <div className="space-y-2">{children}</div>
         <TextField
           label={`Type ${confirmText} to confirm`}
           value={typed}

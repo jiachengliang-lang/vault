@@ -13,13 +13,20 @@ import { Card } from '../components/ui/Card'
 import { Spinner } from '../components/ui/Spinner'
 import { formatDateTime } from '../lib/dates'
 import { formatCents } from '../lib/money'
+import { ticketNumber } from '../lib/ticket'
+import { Ticket } from '../components/Ticket'
+import { Icon } from '../components/ui/Icon'
 
 /** How often a PENDING order is checked again. On AWS the reconciler finishes stuck orders. */
 export const POLL_MS = 2000
 
 const backLink = (
-  <Link to="/orders" className="text-sm font-medium text-accent underline-offset-4 hover:underline">
-    ← All orders
+  <Link
+    to="/orders"
+    className="inline-flex items-center gap-1.5 font-semibold text-link underline-offset-4 hover:underline"
+  >
+    <Icon name="arrowLeft" className="size-4" />
+    All orders
   </Link>
 )
 
@@ -47,7 +54,7 @@ export function OrderDetail() {
   // One heading for every state, so it stays mounted (and keeps focus) when loading finishes.
   const notFound = order.error instanceof ApiError && order.error.status === 404
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       {backLink}
       <PageHeading>{notFound ? 'Order not found' : 'Order'}</PageHeading>
       <OrderBody order={order} />
@@ -84,9 +91,11 @@ function OrderBody({ order }: { order: UseQueryResult<Order> }) {
 
   const o = order.data
   return (
-    <Card className="space-y-4">
+    <Ticket stubLabel="Order" stubValue={ticketNumber(o.order_id)}>
       <div className="flex items-center justify-between gap-3" aria-live="polite">
-        <p className="text-3xl font-semibold tabular-nums">{formatCents(o.amount_cents)}</p>
+        <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums">
+          {formatCents(o.amount_cents)}
+        </p>
         <StatusBadge status={o.status} />
       </div>
       {o.status === 'PENDING' && (
@@ -94,12 +103,12 @@ function OrderBody({ order }: { order: UseQueryResult<Order> }) {
           <Spinner label={null} /> Waiting for the payment to finish. This page updates on its own.
         </p>
       )}
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-        <dt className="text-muted">Placed</dt>
+      <dl className="grid gap-x-6 gap-y-2 border-t border-border pt-4 sm:grid-cols-[auto_1fr]">
+        <dt className="text-sm font-semibold text-muted">Placed</dt>
         <dd>{formatDateTime(o.created_at)}</dd>
-        <dt className="text-muted">Order ID</dt>
-        <dd className="font-mono break-all">{o.order_id}</dd>
+        <dt className="text-sm font-semibold text-muted">Order ID</dt>
+        <dd className="font-mono text-sm break-all">{o.order_id}</dd>
       </dl>
-    </Card>
+    </Ticket>
   )
 }

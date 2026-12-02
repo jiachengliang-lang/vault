@@ -8,13 +8,16 @@ import type { CheckoutResult } from '../api/vault'
 import { useSession } from '../auth/useAuth'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { StatusBadge } from '../components/StatusBadge'
-import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { formatCents, parseAmount } from '../lib/money'
 import { PageHeading } from '../components/PageHeading'
 import { randomId } from '../lib/ids'
+import { ticketNumber } from '../lib/ticket'
+import { Ticket } from '../components/Ticket'
+import { Icon } from '../components/ui/Icon'
+import { Spinner } from '../components/ui/Spinner'
 
 /**
  * One checkout attempt. Its idempotency key is made when the person presses Pay and is reused for
@@ -29,8 +32,8 @@ interface Attempt {
 
 type Phase =
   | { kind: 'idle' }
-  | { kind: 'working'; retry: number } // retry 0 is the first request
-  | { kind: 'done'; result: CheckoutResult }
+  | { kind: 'working'; retry: number; key: string } // retry 0 is the first request
+  | { kind: 'done'; result: CheckoutResult; key: string }
   // retry is the attempt to send again with "Try again", or null if it can't be retried as is
   | { kind: 'failed'; error: unknown; retry: Attempt | null }
 
@@ -67,7 +70,7 @@ export function Checkout() {
     mutationFn: ({ key, cents, signal }: Attempt & { signal: AbortSignal }) =>
       checkoutWithRetries(token, cents, key, {
         signal,
-        onRetry: (n) => setPhase({ kind: 'working', retry: n }),
+        onRetry: (n) => setPhase({ kind: 'working', retry: n, key }),
       }),
   })
 
@@ -75,13 +78,13 @@ export function Checkout() {
     if (inFlight.current) return // a double click: the first request is already on its way
     const controller = new AbortController()
     inFlight.current = controller
-    setPhase({ kind: 'working', retry: 0 })
+    setPhase({ kind: 'working', retry: 0, key: a.key })
     try {
       const result = await pay.mutateAsync({ ...a, signal: controller.signal })
       attempt.current = null // finished: the next payment gets a new key
       // Clear the amount, so a second click that lands after a fast success can't pay again.
       setAmount('')
-      setPhase({ kind: 'done', result })
+      setPhase({ kind: 'done', result, key: a.key })
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
     } catch (err) {
       if (controller.signal.aborted) return // left the page
@@ -117,14 +120,21 @@ export function Checkout() {
   const working = phase.kind === 'working'
 
   return (
-    <div className="space-y-6">
-      <PageHeading>Checkout</PageHeading>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+    <div className="space-y-8">
+      <div className="max-w-2xl space-y-2">
+        <PageHeading>Checkout</PageHeading>
+        <p className="text-muted">
+          Every payment gets a numbered ticket. If something fails on the way, retrying keeps the
+          same ticket, so you can’t be charged twice.
+        </p>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <Card>
-          <form onSubmit={submit} noValidate className="space-y-4">
+          <form onSubmit={submit} noValidate className="space-y-5">
             <TextField
               label="Amount (USD)"
               hint="The test payment provider declines anything over $10,000."
+              prefix="$"
               inputMode="decimal"
               autoComplete="off"
               placeholder="25.00"
@@ -136,54 +146,91 @@ export function Checkout() {
               }}
               error={fieldError}
               required
+              className="font-mono text-xl"
             />
-            <Button type="submit" loading={working} className="w-full">
+            <Button type="submit" loading={working} className="w-full text-lg">
               Pay
             </Button>
           </form>
         </Card>
 
-        <div aria-live="polite">
-          {working && (
-            <Alert tone="info">
-              {phase.retry === 0
-                ? 'Processing payment…'
-                : `Retrying (${phase.retry} of ${MAX_RETRIES})…`}
-            </Alert>
-          )}
-          {phase.kind === 'done' && <Result result={phase.result} />}
-          {phase.kind === 'failed' && (
-            <ErrorMessage
-              title="Payment didn’t go through"
-              error={phase.error}
-              message={
-                failureMessage(phase.error) +
-                (phase.retry ? ' It’s safe to try again: you won’t be charged twice.' : '')
-              }
-            >
-              {phase.retry && (
-                <Button variant="secondary" onClick={() => phase.retry && void run(phase.retry)}>
-                  Try again
-                </Button>
-              )}
-            </ErrorMessage>
-          )}
+        <div>
+          {phase.kind === 'idle' && <TicketSlot />}
+          <div aria-live="polite" className="space-y-4">
+            {working && (
+              <Ticket stubLabel="Ticket" stubValue={ticketNumber(phase.key)}>
+                <p className="flex items-center gap-2.5 text-lg font-semibold">
+                  <Spinner label={null} />
+                  <span>
+                    {phase.retry === 0
+                      ? 'Processing payment…'
+                      : `Retrying (${phase.retry} of ${MAX_RETRIES})…`}
+                  </span>
+                </p>
+                <p className="text-muted">
+                  {phase.retry === 0
+                    ? 'Talking to the payment service.'
+                    : 'The payment service didn’t answer. Same ticket as before, so this can’t charge you twice.'}
+                </p>
+              </Ticket>
+            )}
+            {phase.kind === 'done' && <Result result={phase.result} ticket={phase.key} />}
+            {phase.kind === 'failed' && (
+              <ErrorMessage
+                title="Payment didn’t go through"
+                error={phase.error}
+                message={
+                  failureMessage(phase.error) +
+                  (phase.retry ? ' It’s safe to try again: you won’t be charged twice.' : '')
+                }
+              >
+                {phase.retry && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => phase.retry && void run(phase.retry)}
+                    >
+                      Try again
+                    </Button>
+                    <span className="text-sm text-muted">
+                      Keeps ticket{' '}
+                      <span className="font-mono font-semibold text-fg">
+                        {ticketNumber(phase.retry.key)}
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </ErrorMessage>
+            )}
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-function Result({ result }: { result: CheckoutResult }) {
+/** Before the first payment: an empty, dashed ticket-sized slot saying what will appear there. */
+function TicketSlot() {
+  return (
+    <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-(--radius-card) border-2 border-dashed border-border px-6 py-8 text-center text-muted">
+      <Icon name="ticket" className="size-8 -rotate-12 text-ticket-ink" />
+      <p>Your ticket prints here when you pay.</p>
+    </div>
+  )
+}
+
+function Result({ result, ticket }: { result: CheckoutResult; ticket: string }) {
   const { order, replayed } = result
   const paid = order.status === 'PAID'
   return (
-    <Card className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{paid ? 'Payment complete' : 'Payment declined'}</h2>
+    <Ticket stubLabel="Ticket" stubValue={ticketNumber(ticket)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">{paid ? 'Payment complete' : 'Payment declined'}</h2>
         <StatusBadge status={order.status} />
       </div>
-      <p className="text-3xl font-semibold tabular-nums">{formatCents(order.amount_cents)}</p>
+      <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums">
+        {formatCents(order.amount_cents)}
+      </p>
       {!paid && <p className="text-muted">The card was declined, so nothing was charged.</p>}
       {replayed && (
         // The gateway marks a reply Idempotent-Replayed both when the earlier attempt had already
@@ -194,15 +241,15 @@ function Result({ result }: { result: CheckoutResult }) {
             : 'This is the same payment as your earlier attempt.'}
         </p>
       )}
-      <p className="text-sm">
+      <p className="text-sm text-muted">
         Order{' '}
         <Link
           to={`/orders/${order.order_id}`}
-          className="font-mono text-accent underline underline-offset-4"
+          className="font-mono break-all text-link underline hover:decoration-2"
         >
           {order.order_id}
         </Link>
       </p>
-    </Card>
+    </Ticket>
   )
 }
