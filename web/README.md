@@ -99,6 +99,22 @@ In the app itself:
 - **Status:** the order status is always shown as text, never by color alone.
 - **Lighthouse:** Accessibility is 100 on every page, mobile and desktop.
 
+## In production
+
+The gateway serves the build (`dist/`) itself when `WEB_DIR` is set, so the app and the API share
+one origin and need no CORS. The Docker image builds the app and sets this up (`/app/web`). The
+gateway (`internal/gateway/web.go`):
+
+- reads the files into memory at startup and gzips them once,
+- returns `index.html` for any path that isn't a file, so `/orders/<id>` works on reload, but a JSON
+  404 for unknown `/v1` paths and missing `/assets/` files,
+- sends a strict Content-Security-Policy (nothing inline, nothing from other origins, no framing)
+  and `nosniff` on the page; hashed assets are cached for a year, `index.html` is always revalidated.
+
+To try it locally: `npm run build`, start the gateway with `WEB_DIR=web/dist`, then open it on its
+own port. The Playwright tests run against it with `BASE_URL=http://localhost:8080 npx playwright test`,
+and any CSP violation fails a test.
+
 ## Performance
 
 - **Code splitting:** each page is its own chunk, loaded by the router when you first go to it, and

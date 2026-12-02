@@ -8,3 +8,9 @@ loadtest
 *.prof
 .env
 .DS_Store
+web/node_modules
+web/dist
+web/storybook-static
+web/test-results
+web/playwright-report
+web/lighthouse

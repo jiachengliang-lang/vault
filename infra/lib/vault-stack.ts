@@ -246,7 +246,8 @@ export class VaultStack extends Stack {
     };
 
     const app = newTask('App', [
-      { name: 'gateway', secrets: { JWT_SECRET: appKey('JWT_SECRET') } },
+      // The gateway also serves the web app's build, baked into the image (see the Dockerfile).
+      { name: 'gateway', env: { WEB_DIR: '/app/web' }, secrets: { JWT_SECRET: appKey('JWT_SECRET') } },
       { name: 'order', secrets: dbSecrets },
       { name: 'payment', secrets: dbSecrets },
       { name: 'pipeline', secrets: { ...dbSecrets, TOKEN_KEY: appKey('TOKEN_KEY') } },

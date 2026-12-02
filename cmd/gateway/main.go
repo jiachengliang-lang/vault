@@ -78,5 +78,17 @@ func main() {
 	)
 	h.Use(hertztracing.ServerMiddleware(tracingCfg))
 	gateway.New(orders, payments, users).Register(h, secret, limiter, time.Duration(slowMS)*time.Millisecond)
+
+	// WEB_DIR is the built web app (web/dist; /app/web in the image). Serving it here puts the app on
+	// the API's own origin: no CORS, and nothing else to host. Unset, the gateway is API only.
+	if dir := os.Getenv("WEB_DIR"); dir != "" {
+		web, err := gateway.WebApp(os.DirFS(dir))
+		if err != nil {
+			log.Error("startup failed", "err", err)
+			os.Exit(1)
+		}
+		h.NoRoute(web)
+		log.Info("serving the web app", "dir", dir)
+	}
 	h.Spin()
 }

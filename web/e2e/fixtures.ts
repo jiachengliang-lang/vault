@@ -26,5 +26,23 @@ export async function expectNoAxeViolations(page: Page) {
   ).toEqual([])
 }
 
-export const test = base
+/**
+ * Every test fails if the page logs a Content-Security-Policy violation. The gateway sends a strict
+ * CSP with the production build, so running against it (BASE_URL) proves nothing the app needs is
+ * blocked.
+ */
+export const test = base.extend<{ cspViolations: void }>({
+  cspViolations: [
+    async ({ page }, use) => {
+      const violations: string[] = []
+      page.on('console', (m) => {
+        if (m.type() === 'error' && /Content Security Policy/i.test(m.text()))
+          violations.push(m.text())
+      })
+      await use()
+      expect(violations, 'CSP violations').toEqual([])
+    },
+    { auto: true },
+  ],
+})
 export { expect }

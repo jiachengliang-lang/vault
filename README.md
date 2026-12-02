@@ -52,6 +52,8 @@ Grafana is at http://localhost:3000 and Jaeger (traces) is at http://localhost:1
 
 There's also a web app in [`web/`](web/README.md) (React + TypeScript): `cd web && npm install && npm run dev`, then open
 http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`.
+In production the gateway serves the app's build itself (`WEB_DIR`, baked into the image), on the
+same origin as the API, with a strict Content-Security-Policy; on AWS it's at the gateway's URL.
 
 ![Grafana dashboard](docs/dashboard.png)
 

@@ -138,3 +138,15 @@ test('the reconciler runs every 5 minutes on the cluster', () => {
   );
   expect(containers.find((c: { Name: string }) => c.Name === 'reconcile').Command).toEqual(['/app/reconcile']);
 });
+
+test('the gateway serves the web app, and no other service does', () => {
+  const containers = Object.values(template.findResources('AWS::ECS::TaskDefinition')).flatMap(
+    (t) => t.Properties.ContainerDefinitions,
+  );
+  const webDir = (name: string) =>
+    containers
+      .find((c: { Name: string }) => c.Name === name)
+      ?.Environment?.find((e: { Name: string }) => e.Name === 'WEB_DIR')?.Value;
+  expect(webDir('gateway')).toBe('/app/web'); // where the Dockerfile copies web/dist
+  for (const other of ['order', 'payment', 'pipeline', 'user']) expect(webDir(other)).toBeUndefined();
+});
