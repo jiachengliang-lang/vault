@@ -119,21 +119,20 @@ Try it locally with `npm run build:demo && npm run preview:demo` (http://localho
 `DEMO_URL=https://vault-demo-aru.pages.dev` the same tests run against the live site.
 The demo code (`src/demo/`, MSW) is left out of the normal build entirely.
 
-### Hosting on Cloudflare
+### Hosting on Cloudflare Pages
 
-Free, and it builds from this repository on every push. In the Cloudflare dashboard: Workers &
-Pages → Create → Import a repository, pick this repository, then set:
+Free, and it rebuilds from `main` on every push. In the Cloudflare dashboard, create a Pages project
+connected to this repository with:
 
-| Setting                                      | Value                 |
-| -------------------------------------------- | --------------------- |
-| Project name                                 | `vault-demo`          |
-| Build command                                | `npm run build:demo`  |
-| Deploy command                               | `npx wrangler deploy` |
-| Advanced settings → Root directory (or Path) | `web`                 |
+| Setting                          | Value                |
+| -------------------------------- | -------------------- |
+| Framework preset                 | None                 |
+| Build command                    | `npm run build:demo` |
+| Build output directory           | `dist`               |
+| Root directory (advanced) → Path | `web`                |
 
-`wrangler.jsonc` tells Cloudflare to serve `dist/` as static files, with `index.html` for any path
-that isn't a file, so client-side routes work on reload. The project name must match its `name`.
-`.node-version` pins Node 22.
+`.node-version` pins Node 22. Pages serves `index.html` for paths that aren't files when the site
+has no top-level `404.html`, so client-side routes work on reload without a redirects file.
 
 ## In production
 
