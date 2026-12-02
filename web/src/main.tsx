@@ -24,6 +24,10 @@ if (import.meta.env.DEV) {
   })
 }
 
+// The demo build simulates the gateway in the browser; it has to be running before the first fetch.
+// (Written out rather than IS_DEMO, so a normal build drops the demo code entirely.)
+if (import.meta.env.VITE_DEMO === '1') await (await import('./demo/start')).startDemo()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router} />

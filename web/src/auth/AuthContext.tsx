@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { AuthContext } from './context'
+import { AuthContext, TOKEN_STORAGE_KEY } from './context'
 import type { Session } from './context'
 import { decodeToken } from './jwt'
 
 // sessionStorage, not localStorage: closing the tab signs you out, and the token never outlives it.
-const STORAGE_KEY = 'vault.token'
 
 function sessionFromToken(token: string): Session | null {
   const decoded = decodeToken(token)
@@ -15,7 +14,7 @@ function sessionFromToken(token: string): Session | null {
 
 function loadStoredSession(): Session | null {
   try {
-    const stored = sessionStorage.getItem(STORAGE_KEY)
+    const stored = sessionStorage.getItem(TOKEN_STORAGE_KEY)
     return stored ? sessionFromToken(stored) : null
   } catch {
     return null // storage can be unavailable (private mode, blocked site data)
@@ -28,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback((message?: string) => {
     try {
-      sessionStorage.removeItem(STORAGE_KEY)
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY)
     } catch {
       // nothing stored to remove
     }
@@ -42,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const next = sessionFromToken(token)
     if (!next) return 'That token is not valid.'
     try {
-      sessionStorage.setItem(STORAGE_KEY, next.token)
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, next.token)
     } catch {
       // still signed in for this page load
     }

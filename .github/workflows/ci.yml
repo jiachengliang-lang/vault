@@ -87,7 +87,7 @@ jobs:
   # The web app: types, lint (including accessibility rules), formatting, tests, and the app and Storybook builds.
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
@@ -105,4 +105,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check-bundle
-      - run: npm run build-storybook
+      # The public demo (gateway simulated in the browser, Storybook at /storybook), tested in a
+      # real browser. It needs no back end, so it runs here.
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.demo.config.ts

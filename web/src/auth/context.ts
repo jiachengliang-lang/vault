@@ -18,3 +18,6 @@ export interface AuthContextValue {
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
+
+/** Where the session's token lives: sessionStorage, so closing the tab signs you out. */
+export const TOKEN_STORAGE_KEY = 'vault.token'

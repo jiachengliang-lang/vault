@@ -16,7 +16,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "lighthouse": "node scripts/lighthouse.ts",
-    "check-bundle": "node scripts/check-bundle.ts"
+    "check-bundle": "node scripts/check-bundle.ts",
+    "build:demo": "VITE_DEMO=1 vite build && storybook build --quiet -o dist/storybook",
+    "preview:demo": "vite preview --port 4174 --strictPort"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -55,5 +57,10 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "web-vitals": "^6.2.3"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { PageHeading } from '../components/PageHeading'
+import { IS_DEMO, makeDemoToken } from '../demo/config'
 
 export function SignIn() {
   const { session, signIn, notice } = useAuth()
@@ -64,6 +65,18 @@ export function SignIn() {
                 Sign in
               </Button>
             </form>
+            {IS_DEMO && (
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={() => {
+                  signIn(makeDemoToken())
+                  navigate(from, { replace: true })
+                }}
+              >
+                Start a new demo session
+              </Button>
+            )}
           </Card>
         </main>
       </div>

@@ -99,6 +99,36 @@ In the app itself:
 - **Status:** the order status is always shown as text, never by color alone.
 - **Lighthouse:** Accessibility is 100 on every page, mobile and desktop.
 
+## Public demo
+
+`npm run build:demo` builds a version that runs entirely in the browser: the same fake gateway the
+tests use (`src/mocks/handlers.ts`) answers the API through MSW's service worker, so it can be hosted
+as static files and shared as a link. Visitors start signed in as a new user. A banner says the back
+end is simulated and links to this repository, and its **Simulate a payment outage** switch makes
+checkouts fail with 503 the way a payment outage does: the page retries with one idempotency key,
+and the banner lists each request, so you can watch the retries share the key and the order get
+charged once. Storybook is built into `dist/storybook`, so the component library is at `/storybook`.
+
+![The demo after a simulated outage: four 503s and a replay, all with one key](../docs/web-demo.png)
+
+Try it locally with `npm run build:demo && npm run preview:demo` (http://localhost:4174).
+`npx playwright test -c playwright.demo.config.ts` tests it, outage included; CI runs that too.
+The demo code (`src/demo/`, MSW) is left out of the normal build entirely.
+
+### Hosting on Cloudflare Pages
+
+Free, and it builds from this repository on every push. In the Cloudflare dashboard: Workers &
+Pages → Create → Pages → Connect to Git, pick this repository, then:
+
+| Setting                | Value                |
+| ---------------------- | -------------------- |
+| Root directory         | `web`                |
+| Build command          | `npm run build:demo` |
+| Build output directory | `dist`               |
+
+`web/.node-version` pins Node 22. Pages serves `index.html` for paths that aren't files when the
+site has no top-level `404.html`, so client-side routes work on reload without a redirects file.
+
 ## In production
 
 The gateway serves the build (`dist/`) itself when `WEB_DIR` is set, so the app and the API share
