@@ -330,7 +330,7 @@
     "typographyMeta": {
       "page-title": {
         "displayName": "Page title",
-        "purpose": "One per page; takes focus after in-app navigation."
+        "purpose": "One per page, on the teal band; takes focus after in-app navigation."
       },
       "section-title": {
         "displayName": "Section title",
@@ -346,11 +346,15 @@
       },
       "amount": {
         "displayName": "Amount",
-        "purpose": "The money on a ticket."
+        "purpose": "Money on tickets and in order rows: dollars plus small raised cents, in Bricolage."
       },
       "data": {
         "displayName": "Data",
         "purpose": "IDs, ticket numbers, chips, the demo request log."
+      },
+      "amount-input": {
+        "displayName": "Amount input",
+        "purpose": "The number typed into checkout, as the page headline."
       }
     },
     "shadows": [
@@ -412,7 +416,7 @@
       "refersTo": "button-secondary",
       "description": "Try again, Load more, Cancel.",
       "html": "<button class=\"ds-btn-secondary\">Try again</button>",
-      "css": ".ds-btn-secondary{background:var(--vault-surface,#fff);color:var(--vault-fg,#0f2a2e);font:600 1rem/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--vault-border,#c4d6d2);border-radius:8px;cursor:pointer}.ds-btn-secondary:hover{border-color:var(--vault-muted,#48636a);background:var(--vault-sunken,#f2f7f6)}.ds-btn-secondary:focus-visible{outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+      "css": ".ds-btn-secondary{background:var(--vault-surface,#fff);color:var(--vault-fg,#0f2a2e);font:600 1rem/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--vault-border,#c4d6d2);border-radius:9999px;cursor:pointer}.ds-btn-secondary:hover{border-color:var(--vault-muted,#48636a);background:var(--vault-sunken,#f2f7f6)}.ds-btn-secondary:focus-visible{outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
     },
     {
       "name": "Amount Field",
@@ -420,7 +424,7 @@
       "refersTo": "input",
       "description": "Labelled field with a $ prefix and Mono digits.",
       "html": "<label class=\"ds-field\"><span class=\"ds-label\">Amount (USD)</span><span class=\"ds-wrap\"><span class=\"ds-prefix\">$</span><input class=\"ds-input\" placeholder=\"25.00\"></span></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e)}.ds-label{font-weight:600}.ds-wrap{position:relative}.ds-prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'Atkinson Hyperlegible Mono',monospace;color:var(--vault-muted,#48636a)}.ds-input{width:100%;box-sizing:border-box;padding:10px 12px 10px 32px;border:1.5px solid var(--vault-border,#c4d6d2);border-radius:8px;background:var(--vault-surface,#fff);color:inherit;font:400 1.25rem 'Atkinson Hyperlegible Mono',monospace}.ds-input:hover{border-color:var(--vault-muted,#48636a)}.ds-input:focus-visible{border-color:var(--vault-accent,#c2410c);outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e)}.ds-label{font-weight:600}.ds-wrap{position:relative}.ds-prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'Atkinson Hyperlegible Mono',monospace;color:var(--vault-muted,#48636a)}.ds-input{width:100%;box-sizing:border-box;padding:10px 12px 10px 32px;border:1.5px solid var(--vault-border,#c4d6d2);border-radius:12px;background:var(--vault-surface,#fff);color:inherit;font:700 2.5rem 'Bricolage Grotesque',sans-serif}.ds-input:hover{border-color:var(--vault-muted,#48636a)}.ds-input:focus-visible{border-color:var(--vault-accent,#c2410c);outline:2px solid var(--vault-focus,#c2410c);outline-offset:2px}"
     },
     {
       "name": "Status Tag",
@@ -428,7 +432,7 @@
       "refersTo": "status-tag-paid",
       "description": "Order status as dot plus word.",
       "html": "<span class=\"ds-tag\"><span class=\"ds-dot\"></span>Paid</span>",
-      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:var(--vault-success-bg,#e2f3e8);color:var(--vault-success,#17663a);font:600 .875rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-dot{width:6px;height:6px;border-radius:50%;background:currentColor}"
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:9999px;background:var(--vault-success-bg,#e2f3e8);color:var(--vault-success,#17663a);font:600 .875rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-dot{width:6px;height:6px;border-radius:50%;background:currentColor}"
     },
     {
       "name": "Header Bar",
@@ -443,16 +447,16 @@
       "refersTo": "ticket-stub",
       "description": "Signature: paper body, punched notches, perforated orange stub with the attempt's number.",
       "html": "<div class=\"ds-ticket\"><div class=\"ds-body\"><strong>Payment complete</strong><div class=\"ds-amt\">$25.00</div></div><div class=\"ds-stub\"><small>TICKET</small><b>8CC1-C7D5</b></div></div>",
-      "css": ".ds-ticket{--n:12px;--s:136px;display:grid;grid-template-columns:1fr var(--s);border-radius:10px;background:var(--vault-surface,#fff);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e);filter:drop-shadow(0 6px 14px rgb(15 42 46/.12));-webkit-mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}.ds-body{padding:24px}.ds-amt{font:600 2.25rem 'Atkinson Hyperlegible Mono',monospace}.ds-stub{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:var(--vault-ticket,#ffe9d9);color:var(--vault-ticket-ink,#9a3412);border-left:2px dashed rgb(154 52 18/.45)}.ds-stub small{font-weight:600;letter-spacing:.05em}.ds-stub b{font:600 1.05rem 'Atkinson Hyperlegible Mono',monospace}"
+      "css": ".ds-ticket{--n:12px;--s:136px;display:grid;grid-template-columns:1fr var(--s);border-radius:16px;background:var(--vault-surface,#fff);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--vault-fg,#0f2a2e);filter:drop-shadow(0 6px 14px rgb(15 42 46/.12));-webkit-mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--n) at calc(100% - var(--s)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--s)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}.ds-body{padding:24px}.ds-amt{font:700 3rem 'Bricolage Grotesque',sans-serif}.ds-stub{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:var(--vault-ticket,#ffe9d9);color:var(--vault-ticket-ink,#9a3412);border-left:2px dashed rgb(154 52 18/.45)}.ds-stub small{font-weight:600;letter-spacing:.05em}.ds-stub b{font:600 1.05rem 'Atkinson Hyperlegible Mono',monospace}"
     }
   ],
   "narrative": {
     "northStar": "The Claim Ticket",
-    "overview": "Vault's checkout reuses one idempotency key for every retry of a payment attempt, so a payment made during an outage is charged once. The interface turns that key into a numbered claim ticket from a coat check or a dry cleaner: you hand over the payment, you get a ticket, and the same ticket comes back however many times the counter has to look. The ticket, its punched notches and its perforated orange stub are the one signature; everything else is a calm, familiar working product.\n\nThe shell is a deep teal bar over a pale teal ground, with white paper surfaces. Orange belongs to two things only: the action the page exists for (Pay) and the ticket's number. Type is Atkinson Hyperlegible Next, with its Mono sibling for money, IDs and ticket numbers. Light and dark themes are the same world.",
+    "overview": "Vault's checkout reuses one idempotency key for every retry of a payment attempt, so a payment made during an outage is charged once. The interface turns that key into a numbered claim ticket from a coat check or a dry cleaner: you hand over the payment, you get a ticket, and the same ticket comes back however many times the counter has to look. The ticket, its punched notches and its perforated orange stub are the one signature; everything else is a calm, familiar working product.\n\nThe shell is a deep teal bar over a pale teal ground, with white paper surfaces. Orange belongs to two things only: the action the page exists for (Pay) and the ticket's number. Type is Atkinson Hyperlegible Next; money and page titles are set in Bricolage Grotesque, and IDs and ticket numbers in Atkinson's Mono. Light and dark themes are the same world.",
     "keyCharacteristics": [
       "A numbered ticket stub carries the payment story on every relevant screen.",
       "Orange is rare and therefore meaningful: one primary action, plus ticket numbers.",
-      "Money and identifiers are set in mono; everything a person reads is in the sans.",
+      "Money is big, bold and plain (Bricolage, raised cents); IDs are mono; everything else is the sans.",
       "Standard controls, standard navigation; the world shows up in color, type and the ticket."
     ],
     "rules": [
@@ -468,13 +472,18 @@
       },
       {
         "name": "The Mono Means Data Rule",
-        "body": "Monospace appears only on values a person might compare, copy or read back: money, IDs, ticket numbers. Never on prose or labels for flavor.",
+        "body": "Monospace appears only on identifiers a person might compare, copy or read back: ticket numbers, order and request IDs. Never on prose or labels for flavor, and not on money, which has its own face.",
         "section": "typography"
       },
       {
         "name": "The No Hard Edge Rule",
         "body": "Every shadow has blur. No zero-blur offset shadows.",
         "section": "elevation"
+      },
+      {
+        "name": "The Raised Cents Rule",
+        "body": "Money is always dollars in full and cents small and raised, in Bricolage. Never a mono or slashed-zero amount.",
+        "section": "typography"
       }
     ],
     "dos": [

@@ -6,13 +6,14 @@ import { getOrder } from '../api/vault'
 import { useSession } from '../auth/useAuth'
 import type { Order, OrderPage } from '../api/schemas'
 import { ErrorMessage } from '../components/ErrorMessage'
-import { PageHeading } from '../components/PageHeading'
+import { PageHeader } from '../components/PageHeader'
+import { Money } from '../components/Money'
+import { OrderProgress } from '../components/OrderProgress'
 import { StatusBadge } from '../components/StatusBadge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Spinner } from '../components/ui/Spinner'
 import { formatDateTime } from '../lib/dates'
-import { formatCents } from '../lib/money'
 import { ticketNumber } from '../lib/ticket'
 import { Ticket } from '../components/Ticket'
 import { Icon } from '../components/ui/Icon'
@@ -23,7 +24,7 @@ export const POLL_MS = 2000
 const backLink = (
   <Link
     to="/orders"
-    className="inline-flex items-center gap-1.5 font-semibold text-link underline-offset-4 hover:underline"
+    className="inline-flex items-center gap-1.5 font-semibold text-shell-fg underline-offset-4 hover:underline"
   >
     <Icon name="arrowLeft" className="size-4" />
     All orders
@@ -54,10 +55,11 @@ export function OrderDetail() {
   // One heading for every state, so it stays mounted (and keeps focus) when loading finishes.
   const notFound = order.error instanceof ApiError && order.error.status === 404
   return (
-    <div className="max-w-3xl space-y-6">
-      {backLink}
-      <PageHeading>{notFound ? 'Order not found' : 'Order'}</PageHeading>
-      <OrderBody order={order} />
+    <div>
+      <PageHeader title={notFound ? 'Order not found' : 'Order'} before={backLink} />
+      <div className="relative -mt-14 max-w-3xl">
+        <OrderBody order={order} />
+      </div>
     </div>
   )
 }
@@ -93,11 +95,12 @@ function OrderBody({ order }: { order: UseQueryResult<Order> }) {
   return (
     <Ticket stubLabel="Order" stubValue={ticketNumber(o.order_id)}>
       <div className="flex items-center justify-between gap-3" aria-live="polite">
-        <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums">
-          {formatCents(o.amount_cents)}
+        <p className="text-5xl font-bold tracking-tight">
+          <Money cents={o.amount_cents} />
         </p>
         <StatusBadge status={o.status} />
       </div>
+      <OrderProgress status={o.status} />
       {o.status === 'PENDING' && (
         <p className="flex items-center gap-2 text-muted">
           <Spinner label={null} /> Waiting for the payment to finish. This page updates on its own.

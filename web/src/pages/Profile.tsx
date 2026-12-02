@@ -15,7 +15,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Spinner } from '../components/ui/Spinner'
 import { TextField } from '../components/ui/TextField'
-import { PageHeading } from '../components/PageHeading'
+import { PageHeader } from '../components/PageHeader'
 
 const ProfileFormSchema = z.object({
   email: z.pipe(
@@ -44,18 +44,20 @@ export function Profile() {
   })
 
   return (
-    <div className="max-w-2xl space-y-8">
-      <PageHeading>Profile</PageHeading>
-      {profile.isPending && <ProfileSkeleton />}
-      {profile.isError && (
-        <ErrorMessage title="Couldn’t load your profile" error={profile.error}>
-          <Button variant="secondary" onClick={() => void profile.refetch()}>
-            Try again
-          </Button>
-        </ErrorMessage>
-      )}
-      {profile.isSuccess && <ProfileEditor saved={profile.data} />}
-      <DangerZone />
+    <div>
+      <PageHeader title="Profile" lead="How to reach you." />
+      <div className="relative -mt-14 max-w-2xl space-y-8">
+        {profile.isPending && <ProfileSkeleton />}
+        {profile.isError && (
+          <ErrorMessage title="Couldn’t load your profile" error={profile.error}>
+            <Button variant="secondary" onClick={() => void profile.refetch()}>
+              Try again
+            </Button>
+          </ErrorMessage>
+        )}
+        {profile.isSuccess && <ProfileEditor saved={profile.data} />}
+        <DangerZone />
+      </div>
     </div>
   )
 }

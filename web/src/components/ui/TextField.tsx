@@ -10,17 +10,30 @@ interface FieldProps {
   error?: string | null
   /** A unit shown inside the input before the value, e.g. "$". Visual only: the label names it. */
   prefix?: string
+  /** "hero": large, bold figures, for the one number a page is about (the amount to pay). */
+  emphasis?: 'normal' | 'hero'
 }
 
 type InputProps = FieldProps & { multiline?: false } & InputHTMLAttributes<HTMLInputElement>
 type TextareaProps = FieldProps & { multiline: true } & TextareaHTMLAttributes<HTMLTextAreaElement>
 
 const control =
-  'w-full rounded-lg border-[1.5px] bg-surface px-3 py-2.5 text-fg transition-colors duration-150 placeholder:text-muted/80 hover:border-muted focus-visible:border-accent focus-visible:outline-2'
+  'w-full rounded-xl border-[1.5px] bg-surface px-3 py-2.5 text-fg transition-colors duration-150 placeholder:text-muted/80 hover:border-muted focus-visible:border-accent focus-visible:outline-2'
 
 /** A labeled input or textarea, with its hint and error linked by aria-describedby. */
 export function TextField(props: InputProps | TextareaProps) {
-  const { label, hint, error, id: givenId, className = '', multiline, prefix, ...rest } = props
+  const {
+    label,
+    hint,
+    error,
+    id: givenId,
+    className = '',
+    multiline,
+    prefix,
+    emphasis = 'normal',
+    ...rest
+  } = props
+  const hero = emphasis === 'hero'
   const generated = useId()
   const id = givenId ?? generated
   const hintId = hint ? `${id}-hint` : undefined
@@ -32,7 +45,7 @@ export function TextField(props: InputProps | TextareaProps) {
     id,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
-    className: `${control} ${border} ${prefix ? 'pl-8' : ''} ${className}`,
+    className: `${control} ${border} ${hero ? 'py-3 font-display text-[2.5rem] leading-tight font-bold tracking-tight tabular-nums' : ''} ${prefix ? (hero ? 'pl-12' : 'pl-8') : ''} ${className}`,
   }
 
   return (
@@ -47,7 +60,7 @@ export function TextField(props: InputProps | TextareaProps) {
           {prefix && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-muted"
+              className={`pointer-events-none absolute inset-y-0 flex items-center text-muted ${hero ? 'left-4 font-display text-[1.75rem] font-bold' : 'left-3.5'}`}
             >
               {prefix}
             </span>

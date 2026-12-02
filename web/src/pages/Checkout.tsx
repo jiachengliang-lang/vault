@@ -12,7 +12,8 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { TextField } from '../components/ui/TextField'
 import { formatCents, parseAmount } from '../lib/money'
-import { PageHeading } from '../components/PageHeading'
+import { PageHeader } from '../components/PageHeader'
+import { Money } from '../components/Money'
 import { randomId } from '../lib/ids'
 import { ticketNumber } from '../lib/ticket'
 import { Ticket } from '../components/Ticket'
@@ -118,26 +119,32 @@ export function Checkout() {
   }
 
   const working = phase.kind === 'working'
+  // The summary shows what Pay will charge, as soon as the field holds a valid amount.
+  const preview = parseAmount(amount)
+
+  const pick = (cents: number) => {
+    setAmount((cents / 100).toFixed(2))
+    setFieldError(null)
+    if (!working) setPhase({ kind: 'idle' })
+  }
 
   return (
-    <div className="space-y-8">
-      <div className="max-w-2xl space-y-2">
-        <PageHeading>Checkout</PageHeading>
-        <p className="text-muted">
-          Every payment gets a numbered ticket. If something fails on the way, retrying keeps the
-          same ticket, so you can’t be charged twice.
-        </p>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+    <div>
+      <PageHeader
+        title="Checkout"
+        lead="Every payment gets a numbered ticket. If something fails on the way, retrying keeps the same ticket, so you can’t be charged twice."
+      />
+      <div className="relative -mt-14 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
         <Card>
           <form onSubmit={submit} noValidate className="space-y-5">
             <TextField
               label="Amount (USD)"
               hint="The test payment provider declines anything over $10,000."
+              emphasis="hero"
               prefix="$"
               inputMode="decimal"
               autoComplete="off"
-              placeholder="25.00"
+              placeholder="0.00"
               value={amount}
               onChange={(e) => {
                 setAmount(e.target.value)
@@ -146,16 +153,41 @@ export function Checkout() {
               }}
               error={fieldError}
               required
-              className="font-mono text-xl"
             />
+            <fieldset className="flex flex-wrap gap-2">
+              <legend className="sr-only">Quick amounts</legend>
+              {QUICK_AMOUNTS.map((q) => (
+                <button
+                  key={q.cents}
+                  type="button"
+                  onClick={() => pick(q.cents)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-sunken px-3.5 text-sm font-semibold transition-colors duration-150 hover:border-muted hover:bg-surface"
+                >
+                  <span className="font-display">{formatCents(q.cents).replace(/\.00$/, '')}</span>
+                  {q.note && <span className="font-normal text-muted">{q.note}</span>}
+                </button>
+              ))}
+            </fieldset>
+            <dl className="space-y-2 rounded-xl bg-sunken px-4 py-3">
+              <div className="flex items-baseline justify-between gap-4 text-sm text-muted">
+                <dt>Test payment</dt>
+                <dd className="font-display">{preview.ok ? formatCents(preview.cents) : '—'}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-t border-border pt-2">
+                <dt className="font-semibold">Total</dt>
+                <dd className="text-2xl font-bold">
+                  {preview.ok ? <Money cents={preview.cents} /> : '—'}
+                </dd>
+              </div>
+            </dl>
             <Button type="submit" loading={working} className="w-full text-lg">
               Pay
             </Button>
           </form>
         </Card>
 
-        <div>
-          {phase.kind === 'idle' && <TicketSlot />}
+        <div className="lg:pt-6">
+          {phase.kind === 'idle' && <GhostTicket />}
           <div aria-live="polite" className="space-y-4">
             {working && (
               <Ticket stubLabel="Ticket" stubValue={ticketNumber(phase.key)}>
@@ -209,13 +241,24 @@ export function Checkout() {
   )
 }
 
-/** Before the first payment: an empty, dashed ticket-sized slot saying what will appear there. */
-function TicketSlot() {
+/** One-tap amounts, so trying the demo (and a decline) takes one click. */
+const QUICK_AMOUNTS: { cents: number; note?: string }[] = [
+  { cents: 500 },
+  { cents: 2500 },
+  { cents: 10000 },
+  { cents: 2_000_000, note: 'declines' },
+]
+
+/** Before the first payment: the ticket's outline, blank, saying what will print there. */
+function GhostTicket() {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-(--radius-card) border-2 border-dashed border-border px-6 py-8 text-center text-muted">
-      <Icon name="ticket" className="size-8 -rotate-12 text-ticket-ink" />
-      <p>Your ticket prints here when you pay.</p>
-    </div>
+    <Ticket stubLabel="Ticket" stubValue="····-····">
+      <p className="flex items-center gap-2.5 text-lg font-semibold">
+        <Icon name="ticket" className="size-6 -rotate-12 text-ticket-ink" />
+        Your ticket prints here
+      </p>
+      <p className="text-muted">Pay any amount and you’ll get a numbered ticket for it.</p>
+    </Ticket>
   )
 }
 
@@ -228,8 +271,8 @@ function Result({ result, ticket }: { result: CheckoutResult; ticket: string }) 
         <h2 className="text-xl font-bold">{paid ? 'Payment complete' : 'Payment declined'}</h2>
         <StatusBadge status={order.status} />
       </div>
-      <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums">
-        {formatCents(order.amount_cents)}
+      <p className="text-5xl font-bold tracking-tight">
+        <Money cents={order.amount_cents} />
       </p>
       {!paid && <p className="text-muted">The card was declined, so nothing was charged.</p>}
       {replayed && (

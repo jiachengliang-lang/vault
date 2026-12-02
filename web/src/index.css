@@ -1,7 +1,17 @@
 @import 'tailwindcss';
 
-/* Fonts are self-hosted (the gateway's Content-Security-Policy allows only this origin): Atkinson
-   Hyperlegible Next for the interface, its Mono for amounts, IDs and ticket numbers. Latin only. */
+/* Fonts are self-hosted (the gateway's Content-Security-Policy allows only this origin), latin only:
+   Atkinson Hyperlegible Next for the interface, its Mono for IDs and ticket numbers, and Bricolage
+   Grotesque (700) for money and page titles. Atkinson's zero is slashed by design, for legibility,
+   and has no plain alternate; on money that reads as code, so money gets a face with a plain zero. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2')
+    format('woff2');
+}
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
   font-style: normal;
@@ -115,6 +125,7 @@
 @theme inline {
   --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', ui-sans-serif, sans-serif;
   --color-bg: var(--vault-bg);
   --color-surface: var(--vault-surface);
   --color-sunken: var(--vault-sunken);
@@ -139,7 +150,7 @@
   --color-danger-bg: var(--vault-danger-bg);
   --color-warning-bg: var(--vault-warning-bg);
   --color-info-bg: var(--vault-info-bg);
-  --radius-card: 0.625rem;
+  --radius-card: 1rem;
   --shadow-paper:
     0 1px 2px rgb(var(--vault-shadow) / 0.08), 0 4px 14px -4px rgb(var(--vault-shadow) / 0.14);
 }
@@ -195,6 +206,14 @@
 }
 
 @layer components {
+  /* The teal band: a page's header area continues the shell's colour to the full window width,
+     so colour fills a region instead of a thin bar. The box-shadow paints past the column without
+     adding scrollable width; clip-path keeps it from spilling up or down. */
+  .band {
+    background: var(--vault-shell);
+    box-shadow: 0 0 0 100vmax var(--vault-shell);
+    clip-path: inset(0 -100vmax);
+  }
   /* A claim ticket: paper with a punched notch at each end of the perforation, and a coloured
      stub past the perforation. The notches are cut with a mask, so the page shows through them and
      the drop shadow (on .ticket-shadow, outside the mask) follows the cut shape. Below 640px the stub

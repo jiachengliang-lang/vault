@@ -27,11 +27,11 @@ colors:
   info-bg: '#ddeeeb'
 typography:
   page-title:
-    fontFamily: 'Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '1.75rem'
+    fontFamily: 'Bricolage Grotesque, Atkinson Hyperlegible Next, sans-serif'
+    fontSize: '2.125rem'
     fontWeight: 700
     lineHeight: 1.25
-    letterSpacing: '-0.01em'
+    letterSpacing: '-0.02em'
   section-title:
     fontFamily: 'Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif'
     fontSize: '1.25rem'
@@ -48,20 +48,26 @@ typography:
     fontWeight: 600
     lineHeight: 1.55
   amount:
-    fontFamily: 'Atkinson Hyperlegible Mono, ui-monospace, Menlo, monospace'
-    fontSize: '2.25rem'
-    fontWeight: 600
+    fontFamily: 'Bricolage Grotesque, Atkinson Hyperlegible Next, sans-serif'
+    fontSize: '3rem'
+    fontWeight: 700
     lineHeight: 1.1
     letterSpacing: '-0.025em'
+  amount-input:
+    fontFamily: 'Bricolage Grotesque, Atkinson Hyperlegible Next, sans-serif'
+    fontSize: '2.5rem'
+    fontWeight: 700
+    lineHeight: 1.25
   data:
     fontFamily: 'Atkinson Hyperlegible Mono, ui-monospace, Menlo, monospace'
     fontSize: '0.875rem'
     fontWeight: 600
     lineHeight: 1.4
 rounded:
-  tag: '6px'
-  control: '8px'
-  paper: '10px'
+  tag: '9999px'
+  field: '12px'
+  paper: '16px'
+  pill: '9999px'
 spacing:
   xs: '4px'
   sm: '8px'
@@ -72,7 +78,7 @@ components:
   button-primary:
     backgroundColor: '{colors.ticket-orange}'
     textColor: '{colors.paper}'
-    rounded: '{rounded.control}'
+    rounded: '{rounded.pill}'
     padding: '8px 16px'
     height: '44px'
   button-primary-hover:
@@ -80,19 +86,19 @@ components:
   button-secondary:
     backgroundColor: '{colors.paper}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.control}'
+    rounded: '{rounded.pill}'
     padding: '8px 16px'
     height: '44px'
   button-shell:
     backgroundColor: '{colors.shell-teal}'
     textColor: '{colors.shell-ink}'
-    rounded: '{rounded.control}'
+    rounded: '{rounded.pill}'
     padding: '8px 16px'
     height: '44px'
   input:
     backgroundColor: '{colors.paper}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.control}'
+    rounded: '{rounded.field}'
     padding: '10px 12px'
   status-tag-paid:
     backgroundColor: '{colors.success-bg}'
@@ -124,15 +130,13 @@ has to look. The ticket, its punched notches and its perforated orange stub are 
 everything else is a calm, familiar working product.
 
 The shell is a deep teal bar over a pale teal ground, with white paper surfaces. Orange belongs to
-two things only: the action the page exists for (Pay) and the ticket's number. Type is Atkinson
-Hyperlegible Next, a face drawn for legibility, with its Mono sibling for money, IDs and ticket
-numbers. Light and dark themes are the same world; dark follows the system by default.
+two things only: the action the page exists for (Pay) and the ticket's number. Type is Atkinson Hyperlegible Next, a face drawn for legibility; money and page titles are set in Bricolage Grotesque, and IDs and ticket numbers in Atkinson's Mono. Light and dark themes are the same world; dark follows the system by default.
 
 **Key Characteristics:**
 
 - A numbered ticket stub carries the payment story on every relevant screen.
 - Orange is rare and therefore meaningful: one primary action, plus ticket numbers.
-- Money and identifiers are set in mono; everything a person reads is in the sans.
+- Money is big, bold and plain (Bricolage, raised cents); IDs are mono; everything else is the sans.
 - Standard controls, standard navigation; the world shows up in color, type and the ticket.
 
 ## Colors
@@ -169,30 +173,41 @@ orange: not links, not icons, not decoration.
 
 ## Typography
 
-One family in two voices. Atkinson Hyperlegible Next (400, 600, 700) carries headings, labels,
-body and buttons; Atkinson Hyperlegible Mono (400, 600) carries amounts, order IDs, ticket numbers,
-the user ID and request IDs. Both are self-hosted (latin subset) because the gateway's CSP allows
-only its own origin. Fixed rem sizes, no fluid type.
+Three voices, each with one job. Atkinson Hyperlegible Next (400, 600, 700) carries labels, body
+and buttons. Bricolage Grotesque (700) carries money and page titles: Atkinson's zero is slashed by
+design and has no plain alternate, and on money a slashed zero reads as code. Atkinson Hyperlegible
+Mono (400, 600) carries order IDs, ticket numbers, the user ID and request IDs. All are self-hosted
+(latin subset) because the gateway's CSP allows only its own origin. Fixed rem sizes, no fluid type.
 
 ### Hierarchy
 
-- **Page title** (1.75rem, 700): one per page, takes focus after navigation.
+- **Page title** (Bricolage 2.125rem, 700): one per page, on the teal band; takes focus after
+  navigation.
 - **Section title** (1.25rem, 700): result headings, "Danger zone", dialog titles.
 - **Body / Label** (1rem; 400 / 600): labels are semibold body, never small caps or tiny text.
-- **Amount** (Mono 2.25rem, 600): the money on a ticket.
+- **Amount** (Bricolage 3rem, 700): the money on a ticket. Every amount is set as dollars plus
+  small raised cents ($25⁰⁰), with a hidden plain "$25.00" for screen readers and search.
+- **Amount input** (Bricolage 2.5rem, 700): the number typed into checkout is the page's headline.
 - **Data** (Mono 0.875rem, 600): IDs, ticket numbers, chips, the demo request log.
 
 ### Named Rules
 
-**The Mono Means Data Rule.** Monospace appears only on values a person might compare, copy or
-read back: money, IDs, ticket numbers. Never on prose or labels for flavor.
+**The Mono Means Data Rule.** Monospace appears only on identifiers a person might compare, copy
+or read back: ticket numbers, order and request IDs. Never on prose or labels for flavor, and not
+on money, which has its own face.
+
+**The Raised Cents Rule.** Money is always dollars in full and cents small and raised, in
+Bricolage. Never a mono or slashed-zero amount.
 
 ## Layout
 
-Content sits in a 64rem column with a 16px gutter. Pages open with a title and, where it helps, one
-plain sentence saying what the page is for. Checkout is two columns on large screens (form 5 :
-ticket 7) and one column below 1024px. The orders table drops its Order column below 640px. Every
-page reflows at 320px with no sideways scroll; the header collapses to a Menu button below 768px.
+Content sits in a 64rem column with a 16px gutter. Every app page opens on the teal band: the
+shell's colour continues past the header to hold the back link, the title and one plain sentence,
+and the page's first card overlaps the band's lower edge by 3.5rem, so colour fills a region
+rather than a thin bar. Checkout is two columns on large screens (form 5 : ticket 6) and one
+column below 1024px. Orders are a stack of ticket-shaped rows (calendar block, date, order number,
+money, status); below 640px the status moves under the money. Every page reflows at 320px with no
+sideways scroll; the header collapses to a Menu button below 768px.
 Spacing steps are 4, 8, 16, 24 and 32px, with more space above a heading than below it.
 
 ## Elevation & Depth
@@ -212,7 +227,8 @@ Paper lifts gently off the ground; nothing floats far.
 
 ## Shapes
 
-Gently rounded: 6px for tags and chips, 8px for buttons and inputs, 10px for paper and tickets.
+Soft and friendly: pill-shaped buttons, tags and quick-amount chips, 12px fields, 16px paper,
+tickets and order rows.
 The ticket is the one shaped object: a punched semicircular notch (12px radius) at each end of
 its perforation, and a 2px dashed perforation line in ticket ink at 45%.
 
@@ -220,25 +236,28 @@ its perforation, and a 2px dashed perforation line in ticket ink at 45%.
 
 ### Buttons
 
-44px tall, semibold, 8px radius. Primary is ticket orange; secondary is paper with a hairline that
+44px tall, semibold, pill-shaped. Primary is ticket orange; secondary is paper with a hairline that
 darkens on hover; danger is red; "shell" is outlined for the teal bar. Pressing nudges the button
 down 1px; loading shows a spinner beside the label and disables the button.
 
 ### Chips
 
-Status tags are tinted fills with a small dot and a word (Paid, Pending, Declined), never color
-alone. Order chips are ticket paper with the order's short number in Mono.
+Status tags are tinted pills with a small dot and a word (Paid, Pending, Declined), never color
+alone. Quick-amount chips under the checkout field ($5, $25, $100, $20,000 "declines") are sunken
+pills that fill the amount in one tap. Calendar blocks in order rows are ticket paper with the
+month above the day.
 
 ### Cards / Containers
 
-Paper surfaces with a hairline and the Paper shadow. Never nested. Tables run edge to edge inside
-their card, with a sunken header row and a sunken row hover.
+Paper surfaces with a hairline and the Paper shadow. Never nested. The checkout form ends with a
+sunken summary panel (the payment line, then a bold Total) above Pay.
 
 ### Inputs / Fields
 
 Semibold label above, 1.5px hairline border, darkening on hover and turning orange on focus, plus
 the orange focus ring. Hints sit below in muted ink; errors below in red, semibold, with an error
-icon, linked to the field. The amount field has a "$" prefix and Mono 1.25rem digits.
+icon, linked to the field. The amount field is the hero variant: a large "$" prefix and big
+Bricolage figures.
 
 ### Navigation
 
@@ -254,7 +273,13 @@ label and a number in Mono. Checkout prints one per payment attempt, numbered fr
 idempotency key, and keeps the same number on every retry; order detail prints one numbered from
 the order ID. On a phone the stub moves below the body and the perforation turns horizontal. It
 prints in once, unrolling downward over 260ms; with reduced motion it simply appears. Before the
-first payment, a dashed ticket-shaped slot says where the ticket will print.
+first payment, a blank ghost ticket (stub "····-····") says where the ticket will print.
+
+### Order progress
+
+On order detail, inside the ticket: three steps with a dot and a word each (Created, Sent to /
+Waiting on payment, Charged once or Declined). Done steps are green checks joined by a green line;
+the step in progress has a spinner and `aria-current="step"`; a declined order ends in a red cross.
 
 ## Do's and Don'ts
 
