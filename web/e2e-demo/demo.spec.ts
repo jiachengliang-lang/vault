@@ -6,8 +6,6 @@ async function pay(page: Page, dollars: string) {
   await page.getByRole('button', { name: 'Pay' }).click()
 }
 
-const log = (page: Page) => page.getByRole('complementary', { name: 'Demo' }).getByRole('listitem')
-
 test('a visitor lands signed in, with the demo explained', async ({ page }) => {
   await page.goto('/')
   const banner = page.getByRole('complementary', { name: 'Demo' })
@@ -25,7 +23,7 @@ test('an outage: retries reuse one key, and the order is charged once', async ({
   await page.goto('/')
   await pay(page, '25')
   await expect(page.getByRole('heading', { name: 'Payment complete' })).toBeVisible()
-  await expect(log(page).first()).toContainText('201 paid')
+  await expect(page.getByRole('list', { name: 'Your payment attempts' })).toContainText('1 request')
 
   await page.getByRole('switch', { name: 'Simulate a payment outage' }).check()
   await pay(page, '10')
@@ -37,16 +35,18 @@ test('an outage: retries reuse one key, and the order is charged once', async ({
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('so you were charged only once')).toBeVisible()
 
-  // Every $10 request, the four that failed and the one that worked, carried the same key.
-  const tenDollar = (await log(page).allTextContents()).filter((t) => t.includes('$10.00'))
-  expect(tenDollar.map((t) => t.split(' · ')[2]?.split(' → ')[1])).toEqual([
-    '200 same order, replayed',
-    '503 payment down',
-    '503 payment down',
-    '503 payment down',
-    '503 payment down',
-  ])
-  expect(new Set(tenDollar.map((t) => t.split(' · ')[1])).size).toBe(1)
+  // The banner counts what the back end did for this ticket: the four requests that failed and
+  // the one that worked all carried the same key, and money was taken once.
+  const stub = (await page.locator('.ticket-stub').first().textContent()) ?? ''
+  const ticket = stub.replace(/^ticket/i, '').trim() // the number printed on this payment's ticket
+  const attempt = page
+    .getByRole('list', { name: 'Your payment attempts' })
+    .getByRole('listitem')
+    .filter({ hasText: ticket })
+  await expect(attempt).toHaveCount(1)
+  await expect(attempt).toContainText('$10.00')
+  await expect(attempt).toContainText('5 requests')
+  await expect(attempt).toContainText('charged once')
 
   // The orders survive a reload, and there is one $10 order, not five.
   await page.goto('/orders')

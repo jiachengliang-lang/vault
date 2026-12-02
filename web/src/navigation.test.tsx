@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { seedOrder } from './mocks/handlers'
@@ -17,7 +17,7 @@ describe('page changes are announced', () => {
     signIn()
     renderApp('/')
     const heading = await screen.findByRole('heading', { level: 1, name: 'Checkout' })
-    expect(document.title).toBe('Checkout · Vault')
+    await waitFor(() => expect(document.title).toBe('Checkout · Vault'))
     expect(heading).not.toHaveFocus()
   })
 
@@ -28,12 +28,14 @@ describe('page changes are announced', () => {
     await screen.findByRole('heading', { level: 1, name: 'Checkout' })
 
     await user.click(screen.getByRole('link', { name: 'Orders' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Orders' })).toHaveFocus()
-    expect(document.title).toBe('Orders · Vault')
+    const orders = await screen.findByRole('heading', { level: 1, name: 'Orders' })
+    await waitFor(() => expect(orders).toHaveFocus())
+    await waitFor(() => expect(document.title).toBe('Orders · Vault'))
 
     await user.click(screen.getByRole('link', { name: 'Profile' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toHaveFocus()
-    expect(document.title).toBe('Profile · Vault')
+    const profile = await screen.findByRole('heading', { level: 1, name: 'Profile' })
+    await waitFor(() => expect(profile).toHaveFocus())
+    await waitFor(() => expect(document.title).toBe('Profile · Vault'))
   })
 
   it('order detail keeps focus on its heading when it finishes loading', async () => {
@@ -46,12 +48,15 @@ describe('page changes are announced', () => {
     await screen.findByRole('table')
     await user.click(screen.getByRole('link', { name: /2026/ })) // the row links on its date
     await screen.findByText(order!.order_id)
-    expect(screen.getByRole('heading', { level: 1, name: 'Order' })).toHaveFocus()
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Order' })).toHaveFocus(),
+    )
   })
 
   it('a signed-out visitor sent to sign-in lands on its heading', async () => {
     renderApp('/orders')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toHaveFocus()
-    expect(document.title).toBe('Sign in · Vault')
+    const signInHeading = await screen.findByRole('heading', { level: 1, name: 'Sign in' })
+    await waitFor(() => expect(signInHeading).toHaveFocus())
+    await waitFor(() => expect(document.title).toBe('Sign in · Vault'))
   })
 })

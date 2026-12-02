@@ -1,85 +1,97 @@
 import { useEffect, useId, useState } from 'react'
-import type { CheckoutCall } from '../mocks/handlers'
-import { onCheckout, recentCheckouts, setPaymentOutage } from '../mocks/handlers'
+import type { TicketSummary } from '../mocks/handlers'
+import { onCheckout, setPaymentOutage, ticketSummaries } from '../mocks/handlers'
+import { Icon } from '../components/ui/Icon'
 import { formatCents } from '../lib/money'
 import { ticketNumber } from '../lib/ticket'
 import { REPO_URL } from './config'
 
-const statusText: Record<number, string> = {
-  200: '200 same order, replayed',
-  201: '201 paid',
-  402: '402 declined',
-  422: '422 key reused',
-  503: '503 payment down',
-}
+/** The most recent payment attempts shown in the banner. */
+const SHOWN = 3
 
 /**
- * The demo's banner: says plainly that the back end is simulated, links to the real one, and has a
- * switch that takes the payment service "down", with a log of the checkout requests that shows the
- * retries reusing one idempotency key.
+ * The demo's banner: one calm line saying the back end is simulated (with a link to the real one)
+ * and a switch that takes the payment service "down". Once you pay, each payment attempt gets a
+ * chip counting its requests and its charges, so a retried payment visibly comes to one charge.
  */
 export default function DemoBanner() {
   const [outage, setOutage] = useState(false)
-  const [calls, setCalls] = useState<CheckoutCall[]>(recentCheckouts)
+  const [tickets, setTickets] = useState<TicketSummary[]>(ticketSummaries)
   const switchId = useId()
 
-  useEffect(() => onCheckout(setCalls), [])
+  useEffect(() => onCheckout(() => setTickets(ticketSummaries())), [])
 
   return (
-    <aside aria-label="Demo" className="bg-ticket text-sm text-ticket-ink">
-      <div className="mx-auto max-w-5xl space-y-2 px-4 py-3">
-        <p>
-          <strong>Demo mode:</strong> the back end is simulated in your browser. The real Go
-          services are in the{' '}
-          <a href={REPO_URL} className="font-semibold underline hover:decoration-2">
-            repository
-          </a>
-          .
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <label htmlFor={switchId} className="flex items-center gap-2 font-semibold">
-            <input
-              id={switchId}
-              type="checkbox"
-              role="switch"
-              aria-checked={outage}
-              className="size-5 accent-(--vault-ticket-ink)"
-              checked={outage}
-              onChange={(e) => {
-                setPaymentOutage(e.target.checked)
-                setOutage(e.target.checked)
-              }}
-            />
-            Simulate a payment outage
-          </label>
+    <aside aria-label="Demo" className="border-b border-border bg-sunken text-sm">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
+        <p className="flex min-w-0 items-start gap-2 text-muted">
+          <Icon name="info" className="mt-0.5 size-4 shrink-0 text-link" />
           <span>
-            {outage
-              ? 'Checkouts now fail with 503. The page retries with the same ticket; turn this off and the order is charged once.'
-              : 'Turn it on, then pay.'}
+            <strong className="text-fg">Demo mode:</strong> the back end is simulated in your
+            browser. The real Go services are in the{' '}
+            <a href={REPO_URL} className="font-semibold text-link underline hover:decoration-2">
+              repository
+            </a>
+            .
           </span>
-        </div>
-        {calls.length > 0 && (
-          <details open className="pt-1">
-            <summary className="cursor-pointer font-semibold">
-              Checkout requests, newest first
-            </summary>
-            <ol className="mt-1 space-y-0.5 font-mono text-xs">
-              {calls.map((c, i) => (
-                // Each part stays on one line; narrow screens wrap between parts, not inside them.
-                <li key={`${c.at}-${i}`} className="flex flex-wrap gap-x-[1ch]">
-                  <span className="whitespace-nowrap">{new Date(c.at).toLocaleTimeString()} ·</span>{' '}
-                  <span className="whitespace-nowrap">
-                    ticket {ticketNumber(c.idempotencyKey)} ·
-                  </span>{' '}
-                  <span className="whitespace-nowrap">
-                    {formatCents(c.amountCents)} → {statusText[c.status] ?? c.status}
+        </p>
+        <label htmlFor={switchId} className="flex items-center gap-2.5 font-semibold sm:ml-auto">
+          <input
+            id={switchId}
+            type="checkbox"
+            role="switch"
+            aria-checked={outage}
+            className="switch"
+            checked={outage}
+            onChange={(e) => {
+              setPaymentOutage(e.target.checked)
+              setOutage(e.target.checked)
+            }}
+          />
+          Simulate a payment outage
+        </label>
+      </div>
+      {(outage || tickets.length > 0) && (
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 pb-2.5">
+          {outage && (
+            <span className="rounded-full bg-warning-bg px-3 py-1 font-semibold text-warning">
+              Outage on: payments fail with 503 and retry with the same ticket
+            </span>
+          )}
+          {tickets.length > 0 && (
+            <ul aria-label="Your payment attempts" className="contents">
+              {tickets.slice(0, SHOWN).map((t) => (
+                <li
+                  key={t.idempotencyKey}
+                  className="inline-flex flex-wrap items-center gap-x-1.5 rounded-full border border-border bg-surface px-3 py-1"
+                >
+                  <span className="font-mono font-semibold text-ticket-ink">
+                    {ticketNumber(t.idempotencyKey)}
                   </span>
+                  <span className="text-muted">·</span>
+                  <span className="font-display font-bold">{formatCents(t.amountCents)}</span>
+                  <span className="text-muted">·</span>
+                  <span>
+                    {t.requests} {t.requests === 1 ? 'request' : 'requests'}
+                  </span>
+                  <span className="text-muted">·</span>
+                  <Outcome t={t} />
                 </li>
               ))}
-            </ol>
-          </details>
-        )}
-      </div>
+            </ul>
+          )}
+        </div>
+      )}
     </aside>
   )
+}
+
+/** The attempt's result, from the counts: how many times money was actually taken. */
+function Outcome({ t }: { t: TicketSummary }) {
+  if (t.charges === 1) return <span className="font-semibold text-success">charged once</span>
+  if (t.charges > 1)
+    return <span className="font-semibold text-danger">charged {t.charges} times</span>
+  if (t.outcome === 'declined')
+    return <span className="font-semibold text-danger">declined, not charged</span>
+  return <span className="font-semibold text-warning">not charged yet</span>
 }

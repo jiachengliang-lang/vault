@@ -8,6 +8,7 @@ import {
   restore,
   setPaymentOutage,
   snapshot,
+  ticketSummaries,
 } from './handlers'
 
 // The fake gateway's demo features. Requests go through the MSW server from the test setup.
@@ -62,5 +63,18 @@ describe('fake gateway: simulated payment outage', () => {
     expect(await orders()).toEqual([])
     restore(saved)
     expect(await orders()).toHaveLength(1)
+  })
+
+  it('counts requests and charges per payment attempt', async () => {
+    setPaymentOutage(true)
+    await checkout('key-4')
+    await checkout('key-4')
+    expect(ticketSummaries()[0]).toMatchObject({ requests: 2, charges: 0, outcome: 'pending' })
+    setPaymentOutage(false)
+    await checkout('key-4')
+    await checkout('key-4') // a late duplicate after success: replayed, never charged again
+    expect(ticketSummaries()[0]).toMatchObject({ requests: 4, charges: 1, outcome: 'charged' })
+    await checkout('key-5', 2_000_000)
+    expect(ticketSummaries()[0]).toMatchObject({ requests: 1, charges: 0, outcome: 'declined' })
   })
 })

@@ -41,6 +41,25 @@ export interface CheckoutCall {
 // The latest checkout calls, newest first. Kept here rather than by whoever displays them, so calls
 // made before the demo banner has loaded still show up.
 let recent: CheckoutCall[] = []
+
+/**
+ * What happened to one payment attempt (one idempotency key), counted as it happens: how many
+ * requests arrived for it and how many times money was actually taken. The demo shows these, so
+ * "charged once" on screen is a count, not a claim.
+ */
+export interface TicketSummary {
+  idempotencyKey: string
+  amountCents: number
+  requests: number
+  charges: number
+  outcome: 'charged' | 'declined' | 'pending'
+  /** Order of the latest request, so newest-first holds even within one millisecond. */
+  lastSeq: number
+}
+const tickets = new Map<string, TicketSummary>()
+let seq = 0
+/** Every payment attempt seen so far, newest first. */
+export const ticketSummaries = () => [...tickets.values()].sort((a, b) => b.lastSeq - a.lastSeq)
 const listeners = new Set<(calls: CheckoutCall[]) => void>()
 const RECENT_MAX = 6
 /** The latest checkout calls, newest first. */
@@ -84,6 +103,7 @@ export function resetFakeGateway() {
   profiles.clear()
   paymentOutage = false
   recent = []
+  tickets.clear()
 }
 
 /** Adds an order directly, e.g. to set up a history page in a test. */
@@ -126,13 +146,26 @@ export const handlers = [
       return error(400, 'body must be {"amount_cents": <positive integer>}')
     }
 
+    const ticket = tickets.get(key) ?? {
+      idempotencyKey: key,
+      amountCents: amount,
+      requests: 0,
+      charges: 0,
+      outcome: 'pending' as const,
+      lastSeq: 0,
+    }
+    tickets.set(key, ticket)
     const log = (status: number, replayed: boolean) => {
       const call = { at: Date.now(), idempotencyKey: key, amountCents: amount, status, replayed }
+      ticket.requests++
+      ticket.lastSeq = ++seq
       recent = [call, ...recent].slice(0, RECENT_MAX)
       listeners.forEach((fn) => fn(recent))
     }
     const charge = (o: Order) => {
       o.status = amount > DECLINE_ABOVE_CENTS ? 'FAILED' : 'PAID'
+      if (o.status === 'PAID') ticket.charges++
+      ticket.outcome = o.status === 'PAID' ? 'charged' : 'declined'
     }
     const outage = () => {
       log(503, false)

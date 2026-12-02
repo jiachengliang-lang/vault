@@ -230,6 +230,36 @@
       translate: 0 0;
     }
   }
+  /* The demo's on/off switch: a native checkbox (role="switch"), drawn as a track and a knob. */
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--vault-border);
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  .switch::before {
+    content: '';
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--vault-surface);
+    box-shadow: 0 1px 2px rgb(var(--vault-shadow) / 0.3);
+    transition: translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .switch:checked {
+    background: var(--vault-accent);
+  }
+  .switch:checked::before {
+    translate: 1rem 0;
+  }
   .ticket-shadow {
     animation: ticket-print 260ms cubic-bezier(0.16, 1, 0.3, 1);
     filter: drop-shadow(0 1px 1px rgb(var(--vault-shadow) / 0.1))
