@@ -119,14 +119,16 @@ From the repo root, with the services running (`make up`, `make topics`, `make r
 xcodebuild -project swift/App/Vault.xcodeproj -scheme Vault -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath /tmp/vault-ios build
 xcrun simctl install booted /tmp/vault-ios/Build/Products/Debug-iphonesimulator/Vault.app
 
-# launch it signed in as a fresh user, then bring the Simulator window forward
+# launch it signed in as a fresh user, then open DeviceHub to see the screen
 SIMCTL_CHILD_VAULT_TOKEN=$(go run ./cmd/tokengen) SIMCTL_CHILD_VAULT_SERVER=http://localhost:8080 \
   xcrun simctl launch --terminate-running-process booted dev.vault.app
-open -a Simulator
+open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app
 ```
 
-In the Simulator, a click is a tap and a drag scrolls. ⌘⇧H goes home, and
-pressing it twice opens the app switcher, where swiping the app up kills it.
+Xcode 27 replaced the standalone Simulator app with DeviceHub; on older Xcode,
+use `open -a Simulator` instead. Pick the iPhone in DeviceHub's device list to
+see its screen: a click is a tap and a drag scrolls. To kill the app, swipe it
+away in the app switcher, or run `xcrun simctl terminate booted dev.vault.app`.
 
 To try the kill by hand: stop the payment service (`pkill -f "bin/payment$"`),
 pay in the app, kill the app from the app switcher, start the service again
