@@ -95,6 +95,31 @@ jobs:
       - run: npm test
 
   # The web app: types, lint (including accessibility rules), formatting, tests, and the app and Storybook builds.
+  swift:
+    # macOS, because the client targets Apple platforms: the runner ships a full
+    # Xcode, so unlike a local Command Line Tools install it can resolve the
+    # swift-testing macro plugin and (later) build the SwiftUI app target.
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: swift
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Build
+        # Swift 6 language mode is on, so this also enforces data-race safety:
+        # anything crossing an async boundary must be Sendable or it fails here.
+        run: swift build -v
+
+      - name: Test
+        run: swift test
+
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 15

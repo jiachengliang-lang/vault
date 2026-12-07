@@ -37,6 +37,43 @@ resumes under the same key instead of charging twice.
 
 ```bash
 cd swift
-swift build
-swift test
+make test
 ```
+
+`make doctor` reports what the local toolchain can build.
+
+### Toolchain
+
+CI runs plain `swift build` / `swift test` on a macOS runner with a full Xcode,
+and needs none of the workarounds below. They exist for a local machine with
+only Command Line Tools installed, and `make` applies them conditionally so the
+same targets work in both places.
+
+| Thing | Needs | Why |
+|---|---|---|
+| `VaultKit` + its tests | Swift 6 toolchain | Foundation only; no Xcode required |
+| The SwiftUI app target | **full Xcode** | the SwiftUI macro plugin (`@State`, `@Observable`) ships with Xcode, not Command Line Tools, so the views cannot compile without it |
+| iOS Simulator | **full Xcode** | no iOS SDK in Command Line Tools |
+
+Two local workarounds, both no-ops on CI:
+
+- **Builds go to `/tmp`.** This checkout lives under an iCloud-synced
+  `~/Desktop`, and iCloud writes `com.apple.FinderInfo` onto files as it syncs
+  them. `codesign` refuses to sign a bundle carrying that attribute
+  (*"resource fork, Finder information, or similar detritus not allowed"*), so
+  an in-tree `.build` fails at the signing step. `xattr -cr` only helps until
+  the next sync.
+- **The compiler is pointed at the swift-testing macro plugin.** Command Line
+  Tools put `libTestingMacros.dylib` in a `plugins/testing/` subdirectory the
+  frontend does not scan, so `@Test` fails to resolve on a clean build. A full
+  Xcode puts it where the compiler already looks.
+
+## Status
+
+Done: `Money`, `Order`/`OrderStatus`/`OrderPage`, the error taxonomy,
+`HTTPTransport`, `RetryPolicy`, `IdempotencyKey`, `VaultClient`. 42 tests, no
+network and no backend required.
+
+Next: durable checkout state, so a key is recorded before the request leaves
+the device and an app killed mid-checkout resumes under the same key; then the
+SwiftUI app, which needs a full Xcode.
