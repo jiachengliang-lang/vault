@@ -68,12 +68,40 @@ Two local workarounds, both no-ops on CI:
   frontend does not scan, so `@Test` fails to resolve on a clean build. A full
   Xcode puts it where the compiler already looks.
 
+## Durable checkout
+
+`VaultClient` retries in-process, which covers a dropped connection. It does
+not cover the process dying (iOS killing a backgrounded app, a reboot, a
+crash). If the only copy of the idempotency key is in memory, those lose it,
+the user taps Pay again, and a fresh key charges them twice.
+
+| Piece | What it does |
+|---|---|
+| `CheckoutRecord` | The key, amount, owner and state of one attempt: `inFlight`, `settled`, or `abandoned`. |
+| `FileCheckoutStore` | One JSON file, rewritten atomically: temp file, `F_FULLFSYNC`, rename, then the directory flushed too. On Darwin `fsync` stops at the drive's volatile cache; `F_FULLFSYNC` gets past it. |
+| `CheckoutCoordinator` | Saves the record *before* sending, sends, records the outcome. `resolvePending()` on launch resends unfinished attempts under the same key. |
+| `CheckoutFreshnessPolicy` | Resends automatically within 15 minutes; older attempts are surfaced for the person to confirm or dismiss rather than charged days later. Capped at one hour, when the server's reconciler gives up on never-charged orders. |
+
+The rules that keep it safe:
+
+- **Only proof lets go of a key.** A 400 or 422 abandons the record. Every
+  unknown outcome stays in flight: a timeout, a 5xx, a 409 (a charge is
+  running), a 401, an unparseable success, and a 429, which may be the last of
+  several in-process attempts, one of which got through.
+- **Records belong to a user.** Idempotency is unique per user, so a record is
+  never resent under someone else's session; that would charge them.
+- **Resolution is idempotent.** A settled record is never resent, and a key
+  already on the wire is skipped by overlapping calls.
+
+The server is what makes a late resolution safe: idempotency is a
+`UNIQUE (user_id, idempotency_key)` constraint on the orders table with no
+expiry, so a key resent later replays its order instead of creating another.
+
 ## Status
 
 Done: `Money`, `Order`/`OrderStatus`/`OrderPage`, the error taxonomy,
-`HTTPTransport`, `RetryPolicy`, `IdempotencyKey`, `VaultClient`. 42 tests, no
-network and no backend required.
+`HTTPTransport`, `RetryPolicy`, `IdempotencyKey`, `VaultClient`, and durable
+checkout (`CheckoutRecord`, `FileCheckoutStore`, `CheckoutCoordinator`). 74
+tests, no network and no backend required.
 
-Next: durable checkout state, so a key is recorded before the request leaves
-the device and an app killed mid-checkout resumes under the same key; then the
-SwiftUI app, which needs a full Xcode.
+Next: the SwiftUI app, which needs a full Xcode.

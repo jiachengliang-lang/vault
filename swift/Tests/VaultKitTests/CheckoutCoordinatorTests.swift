@@ -186,13 +186,17 @@ struct CheckoutCoordinatorTests {
         // actor methods interleave at every await.
         let first = Task { try await c.resolvePending() }
         while await wire.count() == 0 { await Task.yield() }
-        let second = try await c.resolvePending()
+        // Run the second call as a task too, and always open the gate: if the
+        // guard is broken, the second call is itself stuck on the gate, and a
+        // direct await here would hang the suite instead of failing the test.
+        let second = Task { try await c.resolvePending() }
+        for _ in 0..<1_000 where await wire.count() < 2 { await Task.yield() }
         await wire.open()
         let firstResult = try await first.value
+        let secondResult = try await second.value
 
-        #expect(await wire.count() == 1)
-        #expect(second.isEmpty, "the key in flight is skipped, not sent twice")
-        #expect(firstResult.count == 1)
+        #expect(await wire.count() == 1, "the key in flight is skipped, not sent twice")
+        #expect(firstResult.count + secondResult.count == 1)
     }
 
     @Test("a settled record is never re-sent")
