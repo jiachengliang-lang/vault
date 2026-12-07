@@ -100,7 +100,7 @@ jobs:
     # Xcode, so unlike a local Command Line Tools install it can resolve the
     # swift-testing macro plugin and (later) build the SwiftUI app target.
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 30 # macOS runners can take minutes to start, and that counts too
     defaults:
       run:
         working-directory: swift
