@@ -30,4 +30,22 @@ public struct IdempotencyKey: Sendable, Hashable, Codable, CustomStringConvertib
     }
 
     public var description: String { value }
+
+    // Persisted as a bare string. These records are written to disk and read
+    // back by future versions of the app, so the on-disk shape is a
+    // compatibility surface and the flattest one is the easiest to keep stable.
+    public init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let key = IdempotencyKey(raw) else {
+            throw DecodingError.dataCorruptedError(
+                in: try decoder.singleValueContainer(),
+                debugDescription: "idempotency key must be 1...\(Self.maxLength) characters")
+        }
+        self = key
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(value)
+    }
 }
