@@ -110,6 +110,29 @@ What it has that a browser tab does not: on launch, and whenever it returns to
 the foreground, it finishes any payment a previous run left in flight, under
 that payment's own key, and tells the person how it ended.
 
+### Running it without Xcode
+
+From the repo root, with the services running (`make up`, `make topics`, `make run`):
+
+```bash
+# build and install on a booted simulator
+xcodebuild -project swift/App/Vault.xcodeproj -scheme Vault -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath /tmp/vault-ios build
+xcrun simctl install booted /tmp/vault-ios/Build/Products/Debug-iphonesimulator/Vault.app
+
+# launch it signed in as a fresh user, then bring the Simulator window forward
+SIMCTL_CHILD_VAULT_TOKEN=$(go run ./cmd/tokengen) SIMCTL_CHILD_VAULT_SERVER=http://localhost:8080 \
+  xcrun simctl launch --terminate-running-process booted dev.vault.app
+open -a Simulator
+```
+
+In the Simulator, a click is a tap and a drag scrolls. ⌘⇧H goes home, and
+pressing it twice opens the app switcher, where swiping the app up kills it.
+
+To try the kill by hand: stop the payment service (`pkill -f "bin/payment$"`),
+pay in the app, kill the app from the app switcher, start the service again
+(`nohup bin/payment >> logs/payment.log 2>&1 &`) and reopen the app. The payment
+finishes on its own, and Orders shows one order, charged once.
+
 ### The kill test
 
 `make ios-kill-demo` (from the repo root, with the services running) proves it
