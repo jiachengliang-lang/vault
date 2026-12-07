@@ -1,3 +1,5 @@
 .build/
+# Generated Xcode projects stay out; the app's hand-written one is tracked.
 *.xcodeproj
+!App/Vault.xcodeproj
 .swiftpm/
