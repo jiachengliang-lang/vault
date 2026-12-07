@@ -32,6 +32,7 @@ resumes under the same key instead of charging twice.
 |---|---|
 | `Sources/VaultKit/` | The client library |
 | `Tests/VaultKitTests/` | Unit tests; no network, no backend |
+| `App/` | The SwiftUI app (`Vault.xcodeproj`), on top of `VaultKit` |
 
 ## Build
 
@@ -97,11 +98,54 @@ The server is what makes a late resolution safe: idempotency is a
 `UNIQUE (user_id, idempotency_key)` constraint on the orders table with no
 expiry, so a key resent later replays its order instead of creating another.
 
+## The app
+
+`App/Vault.xcodeproj` is a SwiftUI app on VaultKit, in the same claim-ticket
+design as the web client: Checkout (pay, with the ticket number shown from the
+moment Pay is pressed) and Orders (history, and each order's progress). Open it
+in Xcode and run it on a simulator; sign in with a token from
+`go run ./cmd/tokengen` and the gateway's address.
+
+What it has that a browser tab does not: on launch, and whenever it returns to
+the foreground, it finishes any payment a previous run left in flight, under
+that payment's own key, and tells the person how it ended.
+
+### The kill test
+
+`make ios-kill-demo` (from the repo root, with the services running) proves it
+on a real simulator against the real services:
+
+1. stops the payment service and pays $10 in the app: the order is created but
+   cannot be charged, and the app keeps the payment's ticket;
+2. kills the app;
+3. restarts the payment service and relaunches the app with no instructions;
+4. checks in Postgres that the order is PAID with exactly one payment, under the
+   same idempotency key as the first attempt.
+
+<p>
+  <img src="../docs/ios-kill-1-outage.png" width="300" alt="The payment service is down: the payment did not go through, and the app keeps its ticket.">
+  <img src="../docs/ios-kill-2-resolved.png" width="300" alt="After the kill and relaunch: the payment from earlier went through, charged once, same ticket.">
+</p>
+
+Development builds read a few launch settings so a script can drive the app
+(`simctl` can launch and screenshot but not tap); release builds ignore them:
+
+| Setting | Effect |
+|---|---|
+| `VAULT_TOKEN`, `VAULT_SERVER` | sign straight in |
+| `VAULT_PAY=10.00` | press Pay once, for that amount |
+| `VAULT_TAB=orders` | start on the Orders tab |
+| `VAULT_OPEN_ORDER=first` | open the newest order |
+
+`simctl launch` passes them through when prefixed `SIMCTL_CHILD_`.
+
 ## Status
 
-Done: `Money`, `Order`/`OrderStatus`/`OrderPage`, the error taxonomy,
-`HTTPTransport`, `RetryPolicy`, `IdempotencyKey`, `VaultClient`, and durable
-checkout (`CheckoutRecord`, `FileCheckoutStore`, `CheckoutCoordinator`). 74
-tests, no network and no backend required.
+Done: `Money` (with exact parsing), `Order`/`OrderStatus`/`OrderPage`, the
+error taxonomy, `HTTPTransport`, `RetryPolicy`, `IdempotencyKey`,
+`SessionToken`, `VaultClient`, durable checkout (`CheckoutRecord`,
+`FileCheckoutStore`, `CheckoutCoordinator`), and the SwiftUI app with Checkout
+and Orders. 83 VaultKit tests, no network and no backend required; CI also
+builds the app.
 
-Next: the SwiftUI app, which needs a full Xcode.
+Next: Profile and account deletion in the app, and tests for the app layer.

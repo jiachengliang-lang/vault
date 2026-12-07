@@ -1,4 +1,4 @@
-.PHONY: up down logs psql topics build run test e2e lint load bench chaos reconcile aws-secrets aws-up aws-down aws-url
+.PHONY: up down logs psql topics build run test e2e ios-kill-demo lint load bench chaos reconcile aws-secrets aws-up aws-down aws-url
 
 up:        ## start infra (postgres, redpanda, dynamodb local, jaeger, prometheus, grafana)
 	docker compose up -d
@@ -26,6 +26,9 @@ test:
 
 e2e:       ## end-to-end smoke test against running services (needs `make run`)
 	./scripts/e2e.sh
+
+ios-kill-demo: build ## kill the iOS app mid-payment, relaunch, check it was charged once (needs Xcode and `make run`)
+	./scripts/ios-kill-demo.sh
 
 lint:
 	go vet ./...

@@ -41,3 +41,24 @@ struct MoneyTests {
         #expect(Money(cents: 9_007_199_254_740_993) != Money(cents: 9_007_199_254_740_992))
     }
 }
+
+@Suite("Money parsing")
+struct MoneyParsingTests {
+    @Test("accepts what people type", arguments: [
+        ("12", 1200), ("12.5", 1250), ("12.34", 1234), ("$12.34", 1234), ("$ 7", 700),
+        ("1,234.50", 123_450), ("  0.01 ", 1), ("20000", 2_000_000), ("0.1", 10),
+    ] as [(String, Int64)])
+    func accepts(input: String, cents: Int64) throws {
+        #expect(try Money(parsing: input).cents == cents)
+    }
+
+    @Test("rejects what cannot be charged, with the reason", arguments: [
+        ("", Money.ParseProblem.empty), ("   ", .empty), ("-5", .notPositive), ("0", .notPositive),
+        ("0.00", .notPositive), ("1.234", .tooManyDecimals), ("abc", .malformed), ("1.2.3", .malformed),
+        ("12,34", .malformed), ("1,2345", .malformed), ("12.", .malformed), (".5", .malformed),
+        ("1e3", .malformed), ("99999999999999999999", .tooLarge),
+    ])
+    func rejects(input: String, problem: Money.ParseProblem) {
+        #expect(throws: problem) { try Money(parsing: input) }
+    }
+}

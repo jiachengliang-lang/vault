@@ -100,7 +100,7 @@ jobs:
     # Xcode, so unlike a local Command Line Tools install it can resolve the
     # swift-testing macro plugin and (later) build the SwiftUI app target.
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 30 # macOS runners can take minutes to start, and that counts too
     defaults:
       run:
         working-directory: swift
@@ -119,6 +119,15 @@ jobs:
 
       - name: Test
         run: swift test
+
+      # The SwiftUI app, built against the package in this same checkout, so a
+      # VaultKit change that breaks the app fails here. A generic Simulator
+      # destination needs no device and no signing.
+      - name: Build the iOS app
+        run: >
+          xcodebuild -project App/Vault.xcodeproj -scheme Vault
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
 
   web:
     runs-on: ubuntu-latest

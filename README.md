@@ -73,6 +73,11 @@ Run the same command again and you get the same order back, with `Idempotent-Rep
 
 Grafana is at http://localhost:3000 and Jaeger (traces) is at http://localhost:16686.
 
+There's also a native iOS app in [`swift/`](swift/README.md#the-app). It records each payment's
+idempotency key on disk before sending it, so a payment cut off by the app being killed finishes on
+the next launch instead of being charged twice; `make ios-kill-demo` proves it on a simulator against
+the real services.
+
 The web app is in [`web/`](web/README.md): `cd web && npm install && npm run dev`, then open
 http://localhost:5173 and sign in with a token from `go run ./cmd/tokengen`. In production the gateway
 serves the app's build itself (`WEB_DIR`, baked into the image), on the same origin as the API, with a

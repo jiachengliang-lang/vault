@@ -101,18 +101,26 @@ public actor CheckoutCoordinator {
 
     // MARK: - Checkout
 
-    /// Pay `amount` under a new key.
+    /// Pay `amount` under `key`, which the caller mints for this new payment
+    /// (`IdempotencyKey.generate()`). The caller holds it so the screen can show
+    /// the payment's ticket number from the moment Pay is pressed, and so its
+    /// "Try again" is `retry(key:)` with the same key.
     ///
     /// The record is durable before the request is built: if `save` fails,
     /// nothing is sent, because a payment the device cannot remember is one it
     /// cannot safely resolve. When the call throws, the record says what is
     /// known: an unknown outcome leaves it in flight for `resolvePending`.
-    public func checkout(amount: Money) async throws -> CheckoutResult {
+    public func checkout(amount: Money, key: IdempotencyKey) async throws -> CheckoutResult {
         guard amount.isValidChargeAmount else {
             throw VaultError.badRequest(message: "amount must be a positive number of cents")
         }
         let now = clock()
-        var record = CheckoutRecord(key: .generate(), amount: amount, userID: userID,
+        if try await store.load().contains(where: { $0.key == key }) {
+            // A key is minted for new work. Reusing one for a different payment
+            // would replay the earlier order (or 422) instead of paying.
+            throw VaultError.badRequest(message: "this key already belongs to a payment; use retry(key:)")
+        }
+        var record = CheckoutRecord(key: key, amount: amount, userID: userID,
                                     startedAt: now, attempts: 1, lastAttemptAt: now)
         try await store.save(record)   // before sending: this ordering is the design
 
@@ -162,12 +170,20 @@ public actor CheckoutCoordinator {
         return resolutions
     }
 
+    /// Send an unresolved payment again, under its own key: the "Try again"
+    /// after an unknown outcome. Whatever happened to the earlier requests, this
+    /// can only replay that payment or finish it, never start a second one.
+    /// Returns nil when there is nothing pending under this key for this user.
+    public func retry(key: IdempotencyKey) async throws -> CheckoutResolution? {
+        guard let record = try await pendingRecord(key) else { return nil }
+        return try await resend(record, at: clock())
+    }
+
     /// The person confirmed a stale checkout: send it now, under its own key.
     /// If the first request did reach the server this replays it; if not, this
     /// is the charge they just agreed to.
     public func confirmStale(key: IdempotencyKey) async throws -> CheckoutResolution? {
-        guard let record = try await pendingRecord(key) else { return nil }
-        return try await resend(record, at: clock())
+        try await retry(key: key)
     }
 
     /// The person dismissed a stale checkout: stop trying. If the first request
