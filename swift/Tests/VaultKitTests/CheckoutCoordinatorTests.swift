@@ -99,7 +99,7 @@ struct CheckoutCoordinatorTests {
             }
             return response(201)
         }
-        _ = try await coordinator(store, transport).checkout(amount: Money(cents: 4200))
+        _ = try await coordinator(store, transport).checkout(amount: Money(cents: 4200), key: .generate())
         #expect(await seenOnDisk.value == 1, "the key must be durable before the request is sent")
     }
 
@@ -107,7 +107,7 @@ struct CheckoutCoordinatorTests {
     func noRecordNoRequest() async {
         let transport = FakeTransport(status: 201, body: Fixtures.orderJSON())
         let c = CheckoutCoordinator(userID: "user-a", client: client(transport), store: FullDiskStore())
-        await #expect(throws: CheckoutStoreError.self) { try await c.checkout(amount: Money(cents: 4200)) }
+        await #expect(throws: CheckoutStoreError.self) { try await c.checkout(amount: Money(cents: 4200), key: .generate()) }
         #expect(await transport.requests().isEmpty,
                 "a payment the device cannot remember is one it cannot safely resolve")
     }
@@ -123,7 +123,7 @@ struct CheckoutCoordinatorTests {
         // recorded. As far as the device knows, this payment is unresolved.
         let firstWire = FakeTransport(status: 201, body: Fixtures.orderJSON(id: "ord_42"))
         let killed = KilledAfterFirstSave(try FileCheckoutStore(directory: dir.url))
-        _ = try? await coordinator(killed, firstWire).checkout(amount: Money(cents: 4200))
+        _ = try? await coordinator(killed, firstWire).checkout(amount: Money(cents: 4200), key: .generate())
         let sentKey = try #require(await firstWire.idempotencyKeys().first ?? nil)
 
         // Launch 2: a fresh coordinator over a fresh store on the same directory.
@@ -149,7 +149,7 @@ struct CheckoutCoordinatorTests {
         let store = try FileCheckoutStore(directory: dir.url)
         let wire = FakeTransport([.fail(.transport(reason: "The network connection was lost."))])
         await #expect(throws: VaultError.self) {
-            try await coordinator(store, wire).checkout(amount: Money(cents: 4200))
+            try await coordinator(store, wire).checkout(amount: Money(cents: 4200), key: .generate())
         }
         let records = try await store.load()
         #expect(records.count == 1)
@@ -253,7 +253,7 @@ struct CheckoutCoordinatorTests {
         let wire = FakeTransport([.respond(response(402, id: "ord_9", orderStatus: "FAILED"))])
         let c = coordinator(store, wire)
 
-        await #expect(throws: VaultError.self) { try await c.checkout(amount: Money(cents: 2_000_000)) }
+        await #expect(throws: VaultError.self) { try await c.checkout(amount: Money(cents: 2_000_000), key: .generate()) }
         #expect(try await store.load().first?.state == .settled(orderID: "ord_9", status: .failed))
         _ = try await c.resolvePending()
         #expect(await wire.requests().count == 1)
@@ -265,7 +265,7 @@ struct CheckoutCoordinatorTests {
         let store = try FileCheckoutStore(directory: dir.url)
         let wire = FakeTransport([.respond(response(400))])
         await #expect(throws: VaultError.self) {
-            try await coordinator(store, wire).checkout(amount: Money(cents: 4200))
+            try await coordinator(store, wire).checkout(amount: Money(cents: 4200), key: .generate())
         }
         guard case .abandoned? = try await store.load().first?.state else {
             Issue.record("expected abandoned"); return
@@ -278,7 +278,7 @@ struct CheckoutCoordinatorTests {
         let store = try FileCheckoutStore(directory: dir.url)
         let wire = FakeTransport(status: 201, body: "<html>proxy</html>")
         await #expect(throws: VaultError.self) {
-            try await coordinator(store, wire).checkout(amount: Money(cents: 4200))
+            try await coordinator(store, wire).checkout(amount: Money(cents: 4200), key: .generate())
         }
         #expect(try await store.load().first?.state == .inFlight)
     }
@@ -344,5 +344,38 @@ struct CheckoutCoordinatorTests {
                 == CheckoutFreshnessPolicy.serverAbandonAfter)
         #expect(CheckoutFreshnessPolicy(autoResolveWithin: -5).autoResolveWithin == 0)
         #expect(CheckoutFreshnessPolicy().autoResolveWithin == 15 * 60)
+    }
+
+    // MARK: Retry and key ownership
+
+    @Test("Try again resends the same key and finishes the payment")
+    func retrySameKey() async throws {
+        let dir = try TempDir()
+        let store = try FileCheckoutStore(directory: dir.url)
+        let wire = FakeTransport([
+            .fail(.transport(reason: "offline")),
+            .respond(response(200, id: "ord_5", replayed: true)),
+        ])
+        let c = coordinator(store, wire)
+        let key = IdempotencyKey.generate()
+        await #expect(throws: VaultError.self) { try await c.checkout(amount: Money(cents: 1000), key: key) }
+
+        let resolution = try await c.retry(key: key)
+        guard case .completed(_, let result)? = resolution else { Issue.record("got \(String(describing: resolution))"); return }
+        #expect(result.order.id == "ord_5")
+        #expect(await wire.idempotencyKeys() == [key.value, key.value])
+    }
+
+    @Test("a key that already belongs to a payment cannot start another")
+    func keyNotReused() async throws {
+        let dir = try TempDir()
+        let store = try FileCheckoutStore(directory: dir.url)
+        let wire = FakeTransport(status: 201, body: Fixtures.orderJSON())
+        let c = coordinator(store, wire)
+        let key = IdempotencyKey.generate()
+        _ = try await c.checkout(amount: Money(cents: 1000), key: key)
+
+        await #expect(throws: VaultError.self) { try await c.checkout(amount: Money(cents: 2000), key: key) }
+        #expect(await wire.requests().count == 1, "the second payment never left the device")
     }
 }
