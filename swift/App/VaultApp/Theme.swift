@@ -37,6 +37,13 @@ extension Color {
     }
 }
 
+extension Money {
+    /// Dollars as the web client writes them ("$10.00"), whatever the device's
+    /// region: the gateway only charges USD, and "US$10.00" on one screen next
+    /// to "$10.00" on another reads like two different amounts.
+    var usd: String { formatted(currencyCode: "USD", locale: Locale(identifier: "en_US")) }
+}
+
 /// Money set the way the web client sets it: dollars in full, cents small and
 /// raised. VoiceOver reads the plain amount.
 struct MoneyText: View {

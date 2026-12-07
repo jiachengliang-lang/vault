@@ -114,7 +114,7 @@ final class AppModel {
     private func absorb(_ resolution: CheckoutResolution) {
         switch resolution {
         case .completed(let record, let result):
-            let amount = record.amount.formatted()
+            let amount = record.amount.usd
             notices.append(Notice(
                 text: result.wasReplayed
                     ? "Your \(amount) payment from earlier went through. You were charged once."
@@ -122,7 +122,7 @@ final class AppModel {
                 ticket: record.key.ticketNumber))
         case .declined(let record, _), .abandoned(let record, _):
             notices.append(Notice(
-                text: "Your \(record.amount.formatted()) payment from earlier didn't go through. Nothing was charged.",
+                text: "Your \(record.amount.usd) payment from earlier didn't go through. Nothing was charged.",
                 ticket: record.key.ticketNumber))
         case .needsConfirmation(let record):
             if !stale.contains(where: { $0.key == record.key }) { stale.append(record) }

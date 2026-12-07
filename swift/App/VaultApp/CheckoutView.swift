@@ -18,6 +18,10 @@ struct CheckoutView: View {
         case failed(IdempotencyKey, Money, String)
     }
 
+    #if DEBUG
+    @MainActor private static var autoPaid = false
+    #endif
+
     private static let quick: [(Int64, String?)] = [(500, nil), (2500, nil), (10000, nil), (2_000_000, "declines")]
 
     var body: some View {
@@ -42,6 +46,19 @@ struct CheckoutView: View {
         .background {
             VStack(spacing: 0) { Theme.shell.frame(height: 320); Theme.ground }.ignoresSafeArea()
         }
+        #if DEBUG
+        // Development only: launched with VAULT_PAY=<amount> in the environment
+        // (`simctl launch` passes SIMCTL_CHILD_VAULT_PAY through), the screen
+        // presses Pay once, so a script can drive a checkout: simctl cannot tap.
+        // Never in a release build, where nothing but a person may start a
+        // payment.
+        .task {
+            guard let amount = ProcessInfo.processInfo.environment["VAULT_PAY"], !Self.autoPaid else { return }
+            Self.autoPaid = true
+            amountText = amount
+            await pay()
+        }
+        #endif
         .sheet(item: Binding(get: { model.stale.first }, set: { _ in })) { record in
             StaleSheet(record: record)
                 .presentationDetents([.medium])
@@ -152,7 +169,7 @@ struct CheckoutView: View {
             }
         case .paying(let key, let amount):
             TicketView(stubLabel: "Ticket", number: key.ticketNumber) {
-                HStack(spacing: 10) { ProgressView(); Text("Paying \(amount.formatted())…").font(.headline) }
+                HStack(spacing: 10) { ProgressView(); Text("Paying \(amount.usd)…").font(.headline) }
                     .foregroundStyle(Theme.ink)
                 Text("If the connection drops, the app retries with this same ticket.").foregroundStyle(Theme.muted)
             }
@@ -160,6 +177,7 @@ struct CheckoutView: View {
             TicketView(stubLabel: "Ticket", number: key.ticketNumber) {
                 HStack {
                     Text("Payment complete").font(.title3.weight(.bold))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer()
                     StatusTag(status: result.order.status)
                 }
@@ -190,6 +208,7 @@ struct CheckoutView: View {
                 HStack {
                     Button("Try again") { Task { await retry(key) } }
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 16).padding(.vertical, 9)
                         .background(Theme.paper, in: Capsule()).overlay(Capsule().stroke(Theme.hairline))
                     Text("Keeps ticket \(Text(key.ticketNumber).font(.system(.subheadline, design: .monospaced).weight(.semibold)))")
@@ -286,12 +305,12 @@ struct StaleSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Finish this payment?").font(.title2.weight(.bold))
-            Text("A \(record.amount.formatted()) payment from \(record.startedAt.formatted(date: .abbreviated, time: .shortened)) never got an answer. If it already went through, finishing it won't charge you again. If it didn't, finishing it charges you now.")
+            Text("A \(record.amount.usd) payment from \(record.startedAt.formatted(date: .abbreviated, time: .shortened)) never got an answer. If it already went through, finishing it won't charge you again. If it didn't, finishing it charges you now.")
                 .foregroundStyle(Theme.muted)
             Text("Ticket \(record.key.ticketNumber)").font(.system(.subheadline, design: .monospaced).weight(.semibold))
                 .foregroundStyle(Theme.ticketInk)
             Spacer()
-            Button("Pay \(record.amount.formatted())") { Task { await model.confirm(record) } }
+            Button("Pay \(record.amount.usd)") { Task { await model.confirm(record) } }
                 .buttonStyle(PillButtonStyle())
             Button("Don't pay") { Task { await model.dismiss(record) } }
                 .font(.headline).frame(maxWidth: .infinity, minHeight: 44).foregroundStyle(Theme.ink)
