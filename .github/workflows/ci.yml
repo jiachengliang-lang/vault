@@ -120,6 +120,15 @@ jobs:
       - name: Test
         run: swift test
 
+      # The SwiftUI app, built against the package in this same checkout, so a
+      # VaultKit change that breaks the app fails here. A generic Simulator
+      # destination needs no device and no signing.
+      - name: Build the iOS app
+        run: >
+          xcodebuild -project App/Vault.xcodeproj -scheme Vault
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 15
