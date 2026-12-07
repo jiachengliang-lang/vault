@@ -11,6 +11,7 @@ final class AppModel {
     var serverURL: String
 
     private(set) var coordinator: CheckoutCoordinator?
+    private(set) var client: VaultClient?
 
     /// Payments a previous run left unfinished that have now been resolved, to
     /// tell the person about once.
@@ -60,6 +61,7 @@ final class AppModel {
         Keychain.delete()
         session = nil
         coordinator = nil
+        client = nil
         notices = []
         stale = []
     }
@@ -86,6 +88,7 @@ final class AppModel {
         // what a record that must outlive a crash needs. Not Caches: the system
         // may empty that under storage pressure.
         let directory = URL.applicationSupportDirectory.appendingPathComponent("checkouts", isDirectory: true)
+        self.client = client
         guard let store = try? FileCheckoutStore(directory: directory) else { return }
         coordinator = CheckoutCoordinator(userID: token.userID, client: client, store: store)
     }

@@ -91,6 +91,9 @@ struct TicketView<Content: View>: View {
             VStack(alignment: .leading, spacing: 10) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
+                // Fill the full height, so the body and the stub line up top
+                // and bottom whichever is taller.
+                .frame(maxHeight: .infinity, alignment: .top)
                 .background(Theme.paper)
             VStack(spacing: 4) {
                 Text(stubLabel.uppercased()).font(.caption.weight(.bold)).tracking(0.8)
@@ -116,6 +119,45 @@ struct TicketView<Content: View>: View {
     private struct Line: Shape {
         func path(in rect: CGRect) -> Path {
             var p = Path(); p.move(to: CGPoint(x: rect.midX, y: rect.minY)); p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY)); return p
+        }
+    }
+}
+
+/// The top of a tab: the teal band with the wordmark, sign out, a title and
+/// one sentence on what the screen is for. The first card overlaps its edge.
+struct ShellHeader: View {
+    @Environment(AppModel.self) private var model
+    let title: String
+    let lead: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Wordmark()
+                Spacer()
+                Button("Sign out") { model.signOut() }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.shellText)
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .overlay(Capsule().stroke(Theme.shellMuted.opacity(0.5)))
+            }
+            Text(title)
+                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .foregroundStyle(Theme.shellText).padding(.top, 16)
+                .accessibilityAddTraits(.isHeader)
+            Text(lead).foregroundStyle(Theme.shellMuted)
+        }
+        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 64)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.shell)
+    }
+}
+
+extension View {
+    /// Teal behind the status bar and any pull-down overscroll, the page colour
+    /// below, so the header reads as running off the top of the screen.
+    func shellBackground() -> some View {
+        background {
+            VStack(spacing: 0) { Theme.shell.frame(height: 320); Theme.ground }.ignoresSafeArea()
         }
     }
 }

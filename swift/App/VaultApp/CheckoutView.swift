@@ -41,11 +41,7 @@ struct CheckoutView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        // Teal behind the status bar and any pull-down overscroll, the page
-        // colour below: the header reads as running off the top of the screen.
-        .background {
-            VStack(spacing: 0) { Theme.shell.frame(height: 320); Theme.ground }.ignoresSafeArea()
-        }
+        .shellBackground()
         #if DEBUG
         // Development only: launched with VAULT_PAY=<amount> in the environment
         // (`simctl launch` passes SIMCTL_CHILD_VAULT_PAY through), the screen
@@ -67,27 +63,8 @@ struct CheckoutView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Wordmark()
-                Spacer()
-                Button("Sign out") { model.signOut() }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.shellText)
-                    .padding(.horizontal, 14).padding(.vertical, 7)
-                    .overlay(Capsule().stroke(Theme.shellMuted.opacity(0.5)))
-            }
-            Text("Checkout")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundStyle(Theme.shellText).padding(.top, 16)
-                .accessibilityAddTraits(.isHeader)
-            Text("Every payment gets a numbered ticket. If something fails on the way, trying again keeps the same ticket, so you can't be charged twice.")
-                .foregroundStyle(Theme.shellMuted)
-        }
-        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 64)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // The teal runs up under the status bar, so the top of the screen is
-        // one colour rather than a pale strip above the header.
-        .background(Theme.shell)
+        ShellHeader(title: "Checkout",
+                    lead: "Every payment gets a numbered ticket. If something fails on the way, trying again keeps the same ticket, so you can't be charged twice.")
     }
 
     private var payCard: some View {
