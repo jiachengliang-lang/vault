@@ -56,7 +56,11 @@ struct SignInView: View {
                 .offset(y: -52)
             }
         }
-        .background(Theme.ground)
+        // Teal behind the status bar and any pull-down overscroll, the page
+        // colour below: the header reads as running off the top of the screen.
+        .background {
+            VStack(spacing: 0) { Theme.shell.frame(height: 320); Theme.ground }.ignoresSafeArea()
+        }
         .onAppear { if server.isEmpty { server = model.serverURL } }
     }
 

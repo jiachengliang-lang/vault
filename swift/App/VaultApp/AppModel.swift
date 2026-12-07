@@ -27,6 +27,16 @@ final class AppModel {
 
     init() {
         serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? "http://localhost:8080"
+        #if DEBUG
+        // Development only: `simctl launch` with VAULT_TOKEN and VAULT_SERVER in
+        // the environment signs straight in, so the app can be driven from a
+        // script. Compiled out of release builds.
+        let env = ProcessInfo.processInfo.environment
+        if let raw = env["VAULT_TOKEN"], let server = env["VAULT_SERVER"],
+           (try? signIn(token: raw, server: server)) != nil {
+            return
+        }
+        #endif
         if let raw = Keychain.load(), let token = try? SessionToken(raw) {
             start(token)
         }

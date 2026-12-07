@@ -37,7 +37,11 @@ struct CheckoutView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Theme.ground)
+        // Teal behind the status bar and any pull-down overscroll, the page
+        // colour below: the header reads as running off the top of the screen.
+        .background {
+            VStack(spacing: 0) { Theme.shell.frame(height: 320); Theme.ground }.ignoresSafeArea()
+        }
         .sheet(item: Binding(get: { model.stale.first }, set: { _ in })) { record in
             StaleSheet(record: record)
                 .presentationDetents([.medium])
@@ -64,6 +68,8 @@ struct CheckoutView: View {
         }
         .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 64)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The teal runs up under the status bar, so the top of the screen is
+        // one colour rather than a pale strip above the header.
         .background(Theme.shell)
     }
 
@@ -95,7 +101,7 @@ struct CheckoutView: View {
                         .font(.footnote).foregroundStyle(Theme.muted)
                 }
             }
-            HStack(spacing: 8) {
+            FlowLayout(spacing: 8) {
                 ForEach(Self.quick, id: \.0) { cents, note in
                     Button {
                         amountText = String(format: "%.2f", Double(cents) / 100)
@@ -106,6 +112,7 @@ struct CheckoutView: View {
                             if let note { Text(note).foregroundStyle(Theme.muted) }
                         }
                         .font(.subheadline)
+                        .lineLimit(1).fixedSize()
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Theme.sunken, in: Capsule())
                         .overlay(Capsule().stroke(Theme.hairline))
@@ -291,5 +298,51 @@ struct StaleSheet: View {
         }
         .padding(24)
         .background(Theme.ground)
+    }
+}
+
+/// Lays its children out left to right, starting a new row when one would not
+/// fit: the quick-amount chips on a narrow phone wrap whole instead of breaking
+/// "$20,000" across two lines.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(for: subviews, width: proposal.width ?? .infinity)
+        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1))
+        let width = rows.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(for: subviews, width: bounds.width) {
+            var x = bounds.minX
+            for i in row.indices {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
+                                  proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func rows(for subviews: Subviews, width: CGFloat) -> [Row] {
+        var rows: [Row] = [Row()]
+        for (i, view) in subviews.enumerated() {
+            let size = view.sizeThatFits(.unspecified)
+            if !rows[rows.count - 1].indices.isEmpty, rows[rows.count - 1].width + spacing + size.width > width {
+                rows.append(Row())
+            }
+            var row = rows[rows.count - 1]
+            row.width += (row.indices.isEmpty ? 0 : spacing) + size.width
+            row.height = max(row.height, size.height)
+            row.indices.append(i)
+            rows[rows.count - 1] = row
+        }
+        return rows
     }
 }
