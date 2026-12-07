@@ -27,7 +27,9 @@ public struct CheckoutRecord: Sendable, Hashable, Codable, Identifiable {
         /// a definitive answer. The server may have processed it, may not have,
         /// or may be processing it now, and the client cannot tell these apart.
         /// Every unknown outcome stays here: a timeout, a 5xx after retries ran
-        /// out, a 409 (a charge is running), a 401 (resolve after signing in),
+        /// out, a 409 (a charge is running), a 401 (resolve after signing in), a
+        /// 429 (the last of several in-process attempts, an earlier one of which
+        /// may have gone through),
         /// and a success response whose body did not parse — the server may
         /// well have charged, so dropping the key there is a double charge
         /// waiting for the next tap. This is the state that must survive a kill.
@@ -40,9 +42,10 @@ public struct CheckoutRecord: Sendable, Hashable, Codable, Identifiable {
         case settled(orderID: String, status: OrderStatus)
 
         /// Nothing was charged by this attempt and nothing ever will be, so the
-        /// key can be let go. Only for answers that prove it: a 400 or 429
-        /// (rejected before any service ran), a 422 (the key belongs to another
-        /// amount's order, which shows in history on its own), or the person
+        /// key can be let go. Only for answers that prove it, and prove it for
+        /// every attempt made under the key: a 400 (the same request is rejected
+        /// before any service runs, every time), a 422 (the key belongs to
+        /// another amount's order, which shows in history on its own), or the person
         /// dismissing a stale attempt instead of confirming it. Kept rather than
         /// deleted so the failure is auditable.
         case abandoned(reason: String)
