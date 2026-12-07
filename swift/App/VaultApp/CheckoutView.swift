@@ -26,6 +26,7 @@ struct CheckoutView: View {
 
     var body: some View {
         @Bindable var model = model
+        ScrollViewReader { scroller in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
@@ -34,11 +35,18 @@ struct CheckoutView: View {
                         NoticeCard(notice: notice) { model.notices.removeAll { $0.id == notice.id } }
                     }
                     payCard
-                    ticketArea
+                    ticketArea.id("ticket")
                 }
                 .padding(.horizontal, 16)
                 .offset(y: -44)
             }
+        }
+        // When a payment finishes or fails, bring the result into view: it sits
+        // below the Pay button, where the floating tab bar would otherwise cover
+        // the "Try again" a failed payment needs.
+        .onChange(of: phaseName) { _, name in
+            guard name != "idle" else { return }
+            withAnimation(.easeOut(duration: 0.3)) { scroller.scrollTo("ticket", anchor: .center) }
         }
         .scrollDismissesKeyboard(.interactively)
         .shellBackground()
@@ -59,6 +67,7 @@ struct CheckoutView: View {
             StaleSheet(record: record)
                 .presentationDetents([.medium])
                 .interactiveDismissDisabled()
+        }
         }
     }
 
@@ -196,6 +205,16 @@ struct CheckoutView: View {
             .padding(16)
             .background(Theme.dangerBg, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.danger.opacity(0.3)))
+        }
+    }
+
+    private var phaseName: String {
+        switch phase {
+        case .idle: "idle"
+        case .paying: "paying"
+        case .done: "done"
+        case .declined: "declined"
+        case .failed: "failed"
         }
     }
 
