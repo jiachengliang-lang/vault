@@ -31,6 +31,19 @@ public enum VaultError: Error, Sendable, Hashable {
     /// card gets the same answer.
     case declined(order: Order?)
 
+    /// 409. The order already exists and a charge for it is in progress right
+    /// now -- typically a retry that arrived while the first request is still
+    /// charging. The gateway sends `Retry-After`. The outcome is *not* known yet:
+    /// the card may be charged a moment from now. So this is the opposite of a
+    /// rejection; the only safe move is to ask again under the same key.
+    case inProgress(retryAfter: TimeInterval?)
+
+    /// 422. This idempotency key was already used for a different amount, so the
+    /// gateway refused to treat the request as a retry. An order exists under
+    /// this key, so this is neither "nothing happened" nor something a retry can
+    /// fix; it means the caller reused a key for new work, which is a bug.
+    case keyConflict(message: String)
+
     /// 429. Rate limited. The gateway sends `Retry-After`.
     case rateLimited(retryAfter: TimeInterval?)
 
@@ -52,9 +65,9 @@ extension VaultError {
     /// their merchant account flagged.
     public var isRetryable: Bool {
         switch self {
-        case .transport, .rateLimited, .unavailable:
+        case .transport, .inProgress, .rateLimited, .unavailable:
             true
-        case .badRequest, .unauthenticated, .notFound, .declined, .unexpectedResponse:
+        case .badRequest, .unauthenticated, .notFound, .declined, .keyConflict, .unexpectedResponse:
             false
         }
     }
@@ -68,7 +81,9 @@ extension VaultError {
     /// is the case a browser rarely reaches and a phone on cellular hits often.
     public var mustReuseIdempotencyKey: Bool {
         switch self {
-        case .transport, .unavailable:
+        // 409 belongs here, not with the rejections: a charge is running now, so
+        // a fresh key would start a second one beside it.
+        case .transport, .inProgress, .unavailable:
             true
         // Rate limiting is rejected at the gateway's middleware before any
         // service is called, so nothing happened server-side. Reusing the key
@@ -76,7 +91,9 @@ extension VaultError {
         // that correctness does not depend on it here.
         case .rateLimited:
             false
-        case .badRequest, .unauthenticated, .notFound, .declined, .unexpectedResponse:
+        // A key conflict must not be "fixed" by retrying the same key (it will
+        // conflict again) or hidden by minting a new one (an order exists).
+        case .badRequest, .unauthenticated, .notFound, .declined, .keyConflict, .unexpectedResponse:
             false
         }
     }
@@ -84,6 +101,7 @@ extension VaultError {
     /// Server-suggested delay before retrying, when it sent one.
     public var retryAfter: TimeInterval? {
         switch self {
+        case .inProgress(let after): after
         case .rateLimited(let after): after
         case .unavailable(_, let after): after
         default: nil
@@ -107,6 +125,8 @@ extension VaultError {
         case 401: return .unauthenticated(message: message)
         case 402: return .declined(order: try? Self.jsonDecoder.decode(Order.self, from: body))
         case 404: return .notFound(message: message)
+        case 409: return .inProgress(retryAfter: retryAfter)
+        case 422: return .keyConflict(message: message)
         case 429: return .rateLimited(retryAfter: retryAfter)
         case 500...599: return .unavailable(status: status, retryAfter: retryAfter)
         default:
@@ -135,6 +155,8 @@ extension VaultError: LocalizedError {
         case .unauthenticated(let m): m
         case .notFound(let m): m
         case .declined: "The payment was declined."
+        case .inProgress: "This payment is still being processed."
+        case .keyConflict(let m): m
         case .rateLimited: "Too many requests. Try again in a moment."
         case .unavailable: "Vault is temporarily unavailable."
         case .unexpectedResponse(let status, _): "Unexpected response from Vault (\(status))."

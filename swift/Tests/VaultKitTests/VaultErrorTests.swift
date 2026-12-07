@@ -19,6 +19,9 @@ struct VaultErrorTests {
         #expect(err(401, #"{"error":"missing bearer token"}"#)
                 == .unauthenticated(message: "missing bearer token"))
         #expect(err(404, #"{"error":"order not found"}"#) == .notFound(message: "order not found"))
+        #expect(err(409, retryAfter: 1) == .inProgress(retryAfter: 1))
+        #expect(err(422, #"{"error":"idempotency key already used with a different amount"}"#)
+                == .keyConflict(message: "idempotency key already used with a different amount"))
         #expect(err(429, retryAfter: 1) == .rateLimited(retryAfter: 1))
         #expect(err(503, retryAfter: 1) == .unavailable(status: 503, retryAfter: 1))
     }
@@ -85,6 +88,25 @@ struct VaultErrorTests {
         #expect(!VaultError.rateLimited(retryAfter: 1).mustReuseIdempotencyKey)
     }
 
+    @Test("a 409 means a charge is running: retried, and only under the same key")
+    func inProgressReusesKey() {
+        // The gateway sends 409 with Retry-After while a charge for this order
+        // is mid-flight. Read as a rejection, the next tap would mint a fresh
+        // key and start a second charge beside the first. It is the opposite:
+        // the outcome is still coming.
+        let e = VaultError.inProgress(retryAfter: 1)
+        #expect(e.isRetryable)
+        #expect(e.mustReuseIdempotencyKey)
+        #expect(e.retryAfter == 1)
+    }
+
+    @Test("a 422 key conflict is neither retried nor papered over with a new key")
+    func keyConflictIsTerminal() {
+        let e = VaultError.keyConflict(message: "x")
+        #expect(!e.isRetryable, "the same key will conflict again")
+        #expect(!e.mustReuseIdempotencyKey)
+    }
+
     @Test("every retryable error either reuses the key or provably did nothing")
     func retryableErrorsAreSafe() {
         // A property rather than a case list: if someone later adds a retryable
@@ -95,6 +117,7 @@ struct VaultErrorTests {
             .transport(reason: "x"), .badRequest(message: "x"), .unauthenticated(message: "x"),
             .notFound(message: "x"), .declined(order: nil), .rateLimited(retryAfter: nil),
             .unavailable(status: 500, retryAfter: nil), .unexpectedResponse(status: 418, body: "x"),
+            .inProgress(retryAfter: nil), .keyConflict(message: "x"),
         ]
         for e in all where e.isRetryable {
             if case .rateLimited = e { continue }

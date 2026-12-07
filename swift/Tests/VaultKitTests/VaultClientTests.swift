@@ -58,6 +58,26 @@ struct VaultClientTests {
         #expect(!result.wasReplayed)
     }
 
+    @Test("a 409 while the first charge is running is retried under the same key")
+    func retriesInProgressWithSameKey() async throws {
+        // A retry can land while the original request is still charging; the
+        // gateway answers 409 with Retry-After. Treating that as a rejection
+        // would let the next tap mint a fresh key and charge again.
+        let t = FakeTransport([
+            .respond(HTTPResponse(status: 409, headers: ["Retry-After": "1"],
+                                  body: Data(#"{"error":"payment in progress"}"#.utf8))),
+            .respond(HTTPResponse(status: 200, headers: ["Idempotent-Replayed": "true"],
+                                  body: Data(Fixtures.orderJSON(id: "ord_3").utf8))),
+        ])
+        let key = IdempotencyKey.generate()
+        let result = try await Fixtures.client(t)
+            .checkout(amount: Money(cents: 4200), idempotencyKey: key)
+
+        #expect(await t.idempotencyKeys() == [key.value, key.value])
+        #expect(result.order.id == "ord_3")
+        #expect(result.wasReplayed)
+    }
+
     @Test("a decline is returned, not retried")
     func declineNotRetried() async {
         let t = FakeTransport(status: 402, body: Fixtures.orderJSON(id: "ord_9", status: "FAILED"))
