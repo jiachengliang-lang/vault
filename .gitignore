@@ -4,3 +4,7 @@
 loadtest/tokens.json
 .DS_Store
 logs/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
